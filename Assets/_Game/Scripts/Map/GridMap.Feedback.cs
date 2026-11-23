@@ -3,7 +3,7 @@ using UnityEngine;
 
 public partial class GridMap
 {
-    private const int BUBBLE_CAPACITY = 80;
+    private const int BUBBLE_CAPACITY = 104;
     private static readonly Vector2Int[] MOVE_DIRECTIONS =
     {
         Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right
@@ -43,6 +43,7 @@ public partial class GridMap
             bubbles.PlaySwirl(CellToLocalPosition(RandomCell(rotateButtons.Keys)), feedback.WhirlpoolBubbleCount,
                 feedback.SwirlRadius * 0.7f, feedback.SwirlTurnsPerSecond, feedback.BubbleSize * 0.6f,
                 feedback.BubbleColor);
+        if (tunnels.Count > 0) PlayTunnelAmbience();
         if (blocks.Count > 0)
             bubbles.Play(CellToLocalPosition(RandomCell(blocks.Keys)) + Vector3.up * (cellSize * 0.2f),
                 feedback.RockBubbleCount, feedback.RescueBubbleSpread * 0.4f, feedback.BubbleSize * 0.5f,
@@ -114,6 +115,8 @@ public partial class GridMap
             finishPoint.PlayPulse(feedback.PulseDuration, feedback.FinishDeniedPulse);
         else if (reason == MoveBlockReason.Frozen) ShakeIce(nextCell);
         else if (blocks.ContainsKey(nextCell)) blocks[nextCell].PulseHighlight();
+        else if (TryGetConveyorBlocker(direction, out Vector2Int conveyorCell))
+            tiles[conveyorCell].Flash(feedback.BlockedFlashColor, feedback.FlashDuration);
         else
         {
             Vector2Int pipeCell = AllowsDirection(playerCell, direction) ? nextCell : playerCell;

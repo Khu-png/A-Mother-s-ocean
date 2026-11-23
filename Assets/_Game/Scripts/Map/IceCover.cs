@@ -35,6 +35,7 @@ public class IceCover : MonoBehaviour
     private int remaining;
 
     public Sprite[] ShardSprites => shardSprites;
+    public Sprite DisplaySprite => spriteRenderer.sprite;
     public int Threshold { get; private set; }
     public bool IsFrozen { get; private set; }
     public Vector2Int Cell => cell;

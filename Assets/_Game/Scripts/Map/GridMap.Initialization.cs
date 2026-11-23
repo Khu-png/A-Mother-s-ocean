@@ -28,12 +28,17 @@ public partial class GridMap
             runtimeRoot = null;
         }
 
+        StopConveyorSlide();
         tiles.Clear();
         blocks.Clear();
         oneWayPaths.Clear();
         rotateButtons.Clear();
         targets.Clear();
         iceCovers.Clear();
+        conveyors.Clear();
+        tunnels.Clear();
+        tunnelEntrances.Clear();
+        tunnelExits.Clear();
         currentRoute.Clear();
         player = null;
         startPoint = null;

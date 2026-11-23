@@ -29,6 +29,11 @@ public static class MapAiGenerator
                 settings.PuzzleFocus, out lastIssue)) continue;
             if (!MapAiTileDecorator.TryDecorate(cells, path, current, locks,
                 settings, random, out lastIssue)) continue;
+            if (!MapAiTunnelPlacer.Place(cells, path, current, locks, settings.TunnelCount, random))
+            {
+                lastIssue = "Không đặt đủ số đường hầm trên tuyến chính.";
+                continue;
+            }
 
             string[] candidateRows = MapAiTopologyGenerator.ToRows(cells);
             lastIssue = MapAiLayoutRules.HardIssue(candidateRows);

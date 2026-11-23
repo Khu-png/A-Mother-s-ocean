@@ -20,7 +20,7 @@ public partial class GridMap
         // Moves are accepted while the mother or pipes are still animating:
         // MoveTo starts from her current position, so quick inputs chain without waiting.
         bool canMove = !LoadingManager.Ins.IsLoading
-            && GameManager.IsState(GameState.Gameplay) && player != null;
+            && GameManager.IsState(GameState.Gameplay) && player != null && !IsSliding;
         Vector2Int direction = inputReader.ReadDirection(canMove);
         if (direction != Vector2Int.zero)
         {
@@ -41,6 +41,7 @@ public partial class GridMap
 
     private void TryMove(Vector2Int direction)
     {
+        if (TryTunnelUndo(direction)) return;
         Vector2Int nextCell = playerCell + direction;
         MoveBlockReason blockReason = BlockReason(playerCell, nextCell, direction);
         if (blockReason != MoveBlockReason.None)
@@ -74,6 +75,8 @@ public partial class GridMap
             PlayRotateSwirl(buttonCell, isBacktracking);
         }
         RefreshFinish();
+        if (isBacktracking) ContinueRewind();
+        else EnterTile();
     }
 
     private void PlayBlockedReaction(Vector2Int direction,
@@ -90,16 +93,22 @@ public partial class GridMap
     {
         if (isBacktracking)
         {
-            RestoreTargetAt(playerCell);
-            if (rotateButtons.ContainsKey(playerCell)) RevertOneWayTiles();
-            pathTrail.Remove(playerCell);
-            currentRoute.RemoveAt(currentRoute.Count - 1);
+            UndoLastRouteCell();
             return true;
         }
 
         if (pathTrail.HasMark(nextCell)) return false;
         currentRoute.Add(nextCell);
         return true;
+    }
+
+    private void UndoLastRouteCell()
+    {
+        Vector2Int cell = currentRoute[currentRoute.Count - 1];
+        RestoreTargetAt(cell);
+        if (rotateButtons.ContainsKey(cell)) RevertOneWayTiles();
+        pathTrail.Remove(cell);
+        currentRoute.RemoveAt(currentRoute.Count - 1);
     }
 
     private MoveBlockReason BlockReason(Vector2Int fromCell,
@@ -113,6 +122,7 @@ public partial class GridMap
         if (IsBacktrackingToPreviousCell(toCell)) return MoveBlockReason.None;
         return AllowsDirection(fromCell, direction)
             && AllowsDirection(toCell, -direction)
+            && ConveyorAllows(fromCell, toCell, direction) && !IsTunnelBlocked(toCell)
             ? MoveBlockReason.None : MoveBlockReason.Obstacle;
     }
 

@@ -61,6 +61,10 @@ MonoBehaviour:
     bubble: {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c001, type: 3}
     sparkle: {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c002, type: 3}
     ring: {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c003, type: 3}
+    streaks:
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c006, type: 3}
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c007, type: 3}
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c008, type: 3}
   prefabs:
     emptyTilePrefab: {fileID: 8112343277646653411, guid: 7d8f577aa46972b45b9e4d48a0eeb25a, type: 3}
     blockTilePrefab: {fileID: 2174455337430982041, guid: fd5fa719fb9c84644bd7eb2ca820d3d7, type: 3}
@@ -71,5 +75,8 @@ MonoBehaviour:
     targetPointPrefab: {fileID: 4225186837732750951, guid: cac60534e0165fe42b74bbdf22750a4a, type: 3}
     finishPointPrefab: {fileID: 356433243040153167, guid: e38404381f4920b44b445298607257c3, type: 3}
     iceCoverPrefab: {fileID: 7100000000000000004, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1cef9ab0, type: 3}
+    conveyorPrefab: {fileID: 4892899175917228608, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5d004, type: 3}
+    tunnelInPrefab: {fileID: 4892899175917228608, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5e009, type: 3}
+    tunnelOutPrefab: {fileID: 4892899175917228608, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5e00a, type: 3}
   playerPrefab: {fileID: 1973450904327317224, guid: 2aad5cb193ee49e9ab52c72fbf340fa2, type: 3}
   cameraController: {fileID: 0}

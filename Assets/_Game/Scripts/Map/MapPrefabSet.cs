@@ -30,6 +30,15 @@ public class MapPrefabSet
     [Tooltip("Prefab cho Finish Point (FinishPoint.prefab)")]
     [SerializeField] private FinishPoint finishPointPrefab;
 
+    [Tooltip("Prefab cho ô dòng chảy (ConveyorTile.prefab), một prefab cho cả 4 hướng")]
+    [SerializeField] private ConveyorTile conveyorPrefab;
+
+    [Tooltip("Prefab cho ô đường hầm vào (TunnelIn.prefab)")]
+    [SerializeField] private TunnelTile tunnelInPrefab;
+
+    [Tooltip("Prefab cho ô đường hầm ra (TunnelOut.prefab)")]
+    [SerializeField] private TunnelTile tunnelOutPrefab;
+
     [Tooltip("Prefab cho lớp băng phủ cá mập con (IceCover.prefab)")]
     [SerializeField] private IceCover iceCoverPrefab;
 
@@ -44,11 +53,13 @@ public class MapPrefabSet
     public FinishPoint FinishPointPrefab => finishPointPrefab;
 
     public MapTile CreateTile(Transform root, Vector2Int cell, char code, Vector3 position, float cellSize,
-        out BlockTile block, out OneWayPath path, out RotateButton button)
+        out BlockTile block, out OneWayPath path, out RotateButton button, out ConveyorTile conveyor, out TunnelTile tunnel)
     {
         block = null;
         path = null;
         button = null;
+        conveyor = null;
+        tunnel = null;
 
         if (MapCode.IsBlock(code))
         {
@@ -72,6 +83,22 @@ public class MapPrefabSet
             button.Tile.Setup(cell, position, cellSize, Color.white);
             button.Setup(button.Tile, Color.white);
             return button.Tile;
+        }
+
+        if (MapCode.IsTunnel(code))
+        {
+            tunnel = UnityEngine.Object.Instantiate(MapCode.IsTunnelEntrance(code) ? tunnelInPrefab : tunnelOutPrefab, root);
+            tunnel.Tile.Setup(cell, position, cellSize, Color.white);
+            tunnel.Setup(tunnel.Tile, code);
+            return tunnel.Tile;
+        }
+
+        if (MapCode.IsConveyor(code))
+        {
+            conveyor = UnityEngine.Object.Instantiate(conveyorPrefab, root);
+            conveyor.Tile.Setup(cell, position, cellSize, Color.white);
+            conveyor.Setup(conveyor.Tile, code);
+            return conveyor.Tile;
         }
 
         MapTile tile = UnityEngine.Object.Instantiate(emptyTilePrefab, root);

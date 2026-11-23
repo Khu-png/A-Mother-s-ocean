@@ -215,3 +215,31 @@ trước khi đổi trọng số tự động.
   filter and in the decision-point count. The generator does not place ice yet - paint it
   by hand with the "Cá con băng" brush (counter slider 1-9) and press analyze.
 - Level 1 style check: `S.T.1F` is solvable (one solution); `S1.T.F` is not.
+
+## Current tiles (v > ^ <)
+
+- `v` `>` `^` `<` carry the shark down, right, up and left. One prefab serves all four: the
+  direction is a number of quarter turns (0 = down, counterclockwise), and the art is turned
+  by that many degrees.
+- Stepping onto a current carries the shark on, tile by tile, until a tile that is not a
+  current. It stops quietly on the current if the way on is blocked, already swum, or locked.
+- From a current the shark can only leave along it (or back up); no tile can be entered head-on
+  against a current. Rotator tiles do not turn currents. Backing up never triggers the slide.
+- The solver needs no special case: `MapAiMovementGraph.CanMove` applies the entry and exit
+  rules, which leaves a current tile only one possible move, exactly like the forced slide.
+- The generator does not place currents yet; paint them by hand with the "Dòng chảy" brushes.
+
+## Tunnels (a b c d / w x y z)
+
+- A tunnel is a pair: entrance `a` `b` `c` `d` and exit `w` `x` `y` `z` (a-w is pair 1, b-x pair 2,
+  and so on, up to four pairs). Each pair has its own colour in the game and in the tools.
+- Stepping onto an entrance puts the shark out of the exit at once; both cells count as swum. An
+  entrance whose exit was already swum through is blocked. An exit is a plain cell when entered
+  from outside. Two-way tunnels were not built (entrance to exit only).
+- Backing up onto an exit carries on through the entrance and one step further, in one go. Right
+  after coming out, pressing the way opposite to how the entrance was entered does the same.
+- Solver: `MapAiPathSearch` lands the path on the exit and marks both cells visited; a decision
+  point is not counted on an entrance. `MapAiAnalyzer` reports a pair that lacks one end.
+- Generator: the "Số đường hầm" slider (0-4) makes `MapAiTunnelPlacer` turn stretches of the main
+  route into tunnels (at least two cells skipped, nothing the route needs inside). Several pairs
+  often do not fit on a 6x5 board, so generation succeeds less often as the count grows.

@@ -27,6 +27,7 @@ public sealed class MapAiGenerationSettings
     public MapAiPuzzleFocus PuzzleFocus =>
         HasRotate ? MapAiPuzzleFocus.RotationTiming : MapAiPuzzleFocus.TargetOrder;
     [Min(0)] public int TargetCount = 2;
+    [Range(0, 4)] public int TunnelCount;
     // A feature that is switched off is generated with ratio 0, whatever its slider says.
     public bool HasRocks = true;
     public bool HasOneWay = true;
@@ -55,6 +56,7 @@ public sealed class MapAiGenerationSettings
             Seed = seed,
             Difficulty = Difficulty,
             TargetCount = TargetCount,
+            TunnelCount = TunnelCount,
             HasRocks = HasRocks,
             HasOneWay = HasOneWay,
             HasRotate = HasRotate,

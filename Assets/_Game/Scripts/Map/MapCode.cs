@@ -45,6 +45,56 @@ public static class MapCode
         return code == 'O';
     }
 
+    // Current tiles: 'v' > '^' '<' carry the shark down, right, up and left. The art points
+    // down at 0 degrees and the tile turns counterclockwise, so the quarter turns are 0..3.
+    public static bool IsConveyor(char code)
+    {
+        return code == 'v' || code == '>' || code == '^' || code == '<';
+    }
+
+    public static int ConveyorQuarterTurns(char code)
+    {
+        if (code == '>') return 1;
+        if (code == '^') return 2;
+        if (code == '<') return 3;
+        return 0;
+    }
+
+    public static Vector2Int ConveyorDirection(char code)
+    {
+        int turns = ConveyorQuarterTurns(code);
+        if (turns == 1) return Vector2Int.right;
+        if (turns == 2) return Vector2Int.up;
+        if (turns == 3) return Vector2Int.left;
+        return Vector2Int.down;
+    }
+
+    // Tunnels come in pairs: entrances 'a'..'d' lead to the exit 'w'..'z' of the same number.
+    public static bool IsTunnelEntrance(char code)
+    {
+        return code >= 'a' && code <= 'd';
+    }
+
+    public static bool IsTunnelExit(char code)
+    {
+        return code >= 'w' && code <= 'z';
+    }
+
+    public static bool IsTunnel(char code)
+    {
+        return IsTunnelEntrance(code) || IsTunnelExit(code);
+    }
+
+    public static int TunnelPair(char code)
+    {
+        return IsTunnelEntrance(code) ? code - 'a' : code - 'w';
+    }
+
+    public static char TunnelExitCode(int pair)
+    {
+        return (char)('w' + pair);
+    }
+
     public static OneWayPathKind PathKind(char code)
     {
         if (code == 'A' || code == 'B' || code == 'C' || code == 'E') return OneWayPathKind.Corner;

@@ -4,7 +4,8 @@ public enum FxStyle
 {
     Bubble,
     Sparkle,
-    Ring
+    Ring,
+    Streak
 }
 
 // A single pooled effect piece. Bubbles drift outward, rise and wobble, then pop;
@@ -67,6 +68,11 @@ public sealed class BubbleParticle : MonoBehaviour
         Apply(0f);
     }
 
+    public void Orient(float degrees)
+    {
+        cachedTransform.localRotation = Quaternion.Euler(0f, 0f, degrees);
+    }
+
     // angularSpeed is in radians per second; its sign sets the spin direction.
     public void LaunchSwirl(Vector3 center, float angle, float radius, float angularSpeed,
         float bubbleSize, float bubbleLifetime, Color bubbleColor)
@@ -101,6 +107,7 @@ public sealed class BubbleParticle : MonoBehaviour
     {
         if (style == FxStyle.Ring)
             return size * (0.3f + 0.7f * (1f - (1f - progress) * (1f - progress)));
+        if (style == FxStyle.Streak) return size * (0.7f + 0.3f * Mathf.Sin(progress * Mathf.PI));
         if (style == FxStyle.Sparkle)
             return size * Mathf.Sin(progress * Mathf.PI) * (1f + 0.25f * Mathf.Sin(age * 28f + wobblePhase));
         float grow = Mathf.Min(1f, progress * 5f);
@@ -111,6 +118,7 @@ public sealed class BubbleParticle : MonoBehaviour
     private float AlphaAt(float progress)
     {
         if (style == FxStyle.Ring) return (1f - progress) * (1f - progress);
+        if (style == FxStyle.Streak) return Mathf.Sin(progress * Mathf.PI);
         if (style == FxStyle.Sparkle) return 1f - progress * progress * 0.6f;
         return progress > 0.85f ? (1f - progress) / 0.15f : 1f - progress * progress * 0.3f;
     }

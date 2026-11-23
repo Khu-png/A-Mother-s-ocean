@@ -10,6 +10,12 @@ public static class MapAiAnalyzer
         List<Vector2Int> starts = map.Find('S');
         List<Vector2Int> finishes = map.Find('F');
         ValidateEndpoints(starts, finishes, result);
+        string tunnelIssue = map.TunnelIssue();
+        if (tunnelIssue != string.Empty)
+        {
+            result.Issues.Add(tunnelIssue);
+            result.IsValid = false;
+        }
         if (!result.IsValid) return result;
 
         result.Start = starts[0];

@@ -1,0 +1,60 @@
+using System;
+
+public readonly struct TutorialPage
+{
+    public TutorialPage(string message, TutorialFocusKind focus)
+    {
+        Message = message;
+        Focus = focus;
+    }
+
+    public string Message { get; }
+    public TutorialFocusKind Focus { get; }
+}
+
+// Tap-through intros shown before the first move of the level that brings a new kind of tile.
+public static class GameplayIntroPages
+{
+    public const int PIPES_LEVEL = 3;
+    public const int ICE_LEVEL = 8;
+    public const int CURRENT_LEVEL = 9;
+    public const int TUNNEL_LEVEL = 10;
+    private const string NEXT = "\n<size=55%>Tap to continue</size>";
+    private const string START = "\n<size=55%>Tap to start</size>";
+
+    public static TutorialPage[] For(int level)
+    {
+        switch (level)
+        {
+            case PIPES_LEVEL:
+                return new[]
+                {
+                    new TutorialPage("Pipes only let you pass one way!" + NEXT, TutorialFocusKind.OneWay),
+                    new TutorialPage("Step on a whirlpool to turn every pipe!" + START, TutorialFocusKind.Whirlpool)
+                };
+            case ICE_LEVEL:
+                return new[]
+                {
+                    new TutorialPage("Ice traps a baby shark!" + NEXT, TutorialFocusKind.Ice),
+                    new TutorialPage("Free as many other babies as the number says to break the ice!" + START,
+                        TutorialFocusKind.Ice)
+                };
+            case CURRENT_LEVEL:
+                return new[]
+                {
+                    new TutorialPage("Currents carry you along!" + NEXT, TutorialFocusKind.Current),
+                    new TutorialPage("Step on one and you swim on by yourself, only the way it points!" + START,
+                        TutorialFocusKind.Current)
+                };
+            case TUNNEL_LEVEL:
+                return new[]
+                {
+                    new TutorialPage("Swim into a dark cave..." + NEXT, TutorialFocusKind.TunnelEntrance),
+                    new TutorialPage("...and come out of the glowing cave of the same colour!" + START,
+                        TutorialFocusKind.TunnelExit)
+                };
+            default:
+                return Array.Empty<TutorialPage>();
+        }
+    }
+}

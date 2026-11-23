@@ -10,13 +10,11 @@ public sealed class GameplayTutorial : MonoBehaviour
         FindBaby,
         Finish,
         Rocks,
-        OneWay,
-        Whirlpool
+        Intro
     }
 
     private const int TUTORIAL_LEVEL = 1;
     private const int ROCKS_TUTORIAL_LEVEL = 2;
-    private const int PIPES_TUTORIAL_LEVEL = 3;
     [SerializeField] private GameObject tutorialRoot;
     [SerializeField] private TextMeshProUGUI dialogueText;
     [SerializeField] private Image handIcon;
@@ -28,6 +26,8 @@ public sealed class GameplayTutorial : MonoBehaviour
     [SerializeField, Min(0f)] private float focusPulse = 0.08f;
     private LevelManager levelManager;
     private TutorialStep step;
+    private TutorialPage[] pages = new TutorialPage[0];
+    private int pageIndex;
     private Color handColor;
     private float animationTime;
     private bool finishHintDismissed;
@@ -53,9 +53,9 @@ public sealed class GameplayTutorial : MonoBehaviour
     void LateUpdate()
     {
         if (!tutorialRoot.activeSelf) return;
-        if (IsPipesIntro() && levelManager.CurrentLevel.ConsumeTutorialTap())
+        if (step == TutorialStep.Intro && levelManager.CurrentLevel.ConsumeTutorialTap())
         {
-            AdvancePipesIntro();
+            AdvanceIntro();
             return;
         }
         RefreshFocus();
@@ -71,9 +71,10 @@ public sealed class GameplayTutorial : MonoBehaviour
             RefreshRocksTutorial();
             return;
         }
-        if (levelManager.CurrentLevelNumber == PIPES_TUTORIAL_LEVEL)
+        pages = GameplayIntroPages.For(levelManager.CurrentLevelNumber);
+        if (pages.Length > 0)
         {
-            RefreshPipesTutorial();
+            RefreshIntro();
             return;
         }
         if (levelManager.CollectedTargetCount == 0) finishHintDismissed = false;
@@ -100,37 +101,26 @@ public sealed class GameplayTutorial : MonoBehaviour
         if (shouldShow) ShowStep(TutorialStep.Rocks, "You can't pass through these rocks!");
     }
 
-    // Two taps of intro before the first move: one-way pipes, then the whirlpool.
-    private void RefreshPipesTutorial()
+    // Tap-through intro pages before the first move, one per new kind of tile.
+    private void RefreshIntro()
     {
         bool shouldShow = !levelManager.HasPlayerMoved;
         tutorialRoot.SetActive(shouldShow);
         if (!shouldShow) return;
         levelManager.CurrentLevel.SetTutorialLock(true);
-        ShowOneWay();
+        pageIndex = 0;
+        ShowStep(TutorialStep.Intro, pages[pageIndex].Message);
     }
 
-    private void ShowOneWay()
+    private void AdvanceIntro()
     {
-        ShowStep(TutorialStep.OneWay,
-            "Pipes only let you pass one way!\n<size=55%>Tap to continue</size>");
-    }
-
-    private void ShowWhirlpool()
-    {
-        ShowStep(TutorialStep.Whirlpool,
-            "Step on a whirlpool to turn every pipe!\n<size=55%>Tap to start</size>");
-    }
-
-    private bool IsPipesIntro()
-    {
-        return step == TutorialStep.OneWay || step == TutorialStep.Whirlpool;
-    }
-
-    private void AdvancePipesIntro()
-    {
-        if (step == TutorialStep.OneWay) ShowWhirlpool();
-        else Hide();
+        pageIndex++;
+        if (pageIndex >= pages.Length)
+        {
+            Hide();
+            return;
+        }
+        ShowStep(TutorialStep.Intro, pages[pageIndex].Message);
     }
 
     private void HandlePlayerMoved()
@@ -192,8 +182,7 @@ public sealed class GameplayTutorial : MonoBehaviour
     {
         if (step == TutorialStep.Move) return TutorialFocusKind.Player;
         if (step == TutorialStep.Rocks) return TutorialFocusKind.Rock;
-        if (step == TutorialStep.OneWay) return TutorialFocusKind.OneWay;
-        if (step == TutorialStep.Whirlpool) return TutorialFocusKind.Whirlpool;
+        if (step == TutorialStep.Intro) return pages[pageIndex].Focus;
         return step == TutorialStep.FindBaby
             ? TutorialFocusKind.Target : TutorialFocusKind.Finish;
     }

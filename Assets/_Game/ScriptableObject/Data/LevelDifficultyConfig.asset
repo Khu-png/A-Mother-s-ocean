@@ -30,6 +30,10 @@ MonoBehaviour:
     difficulty: 1
   - level: 8
     difficulty: 0
+  - level: 9
+    difficulty: 0
+  - level: 10
+    difficulty: 0
   rules: []
   tiers:
   - difficulty: 0

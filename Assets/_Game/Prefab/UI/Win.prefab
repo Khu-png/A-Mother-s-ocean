@@ -1025,6 +1025,30 @@ MonoBehaviour:
   confettiEffects:
   - {fileID: 3722389995854686557}
   - {fileID: 8249480009571783140}
+  holdNormalizedTime: 0.8
+  coinStream:
+    coins:
+    - {fileID: 2266123591343161864}
+    - {fileID: 7208354720380938050}
+    - {fileID: 7824538574851082864}
+    - {fileID: 6267042528256499556}
+    - {fileID: 7319358812361797958}
+    - {fileID: 7585554332674189657}
+    - {fileID: 6940465807653108947}
+    groups:
+    - {fileID: 870324978299453652}
+    - {fileID: 171236907422724844}
+    - {fileID: 7199839576824829571}
+    - {fileID: 2491759244791771584}
+    - {fileID: 208073893172478108}
+    - {fileID: 2100260910372561554}
+    - {fileID: 2711980708962370127}
+    launchPoint: {x: 0.386, y: 0.284}
+    landingPoint: {x: 0.755, y: 0.953}
+    flightSeconds: 0.56
+    firstLaunch: 0
+    arcWidth: 90
+    edgeFade: 0.04
 --- !u!1 &5026272269702185831
 GameObject:
   m_ObjectHideFlags: 0

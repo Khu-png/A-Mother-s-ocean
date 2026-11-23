@@ -7,7 +7,11 @@ public enum TutorialFocusKind
     Finish,
     Rock,
     OneWay,
-    Whirlpool
+    Whirlpool,
+    Ice,
+    Current,
+    TunnelEntrance,
+    TunnelExit
 }
 
 public readonly struct TutorialFocusData

@@ -96,6 +96,11 @@ public class MapTile : MonoBehaviour
         cachedTransform.localScale = entranceBaseScale * factor;
     }
 
+    public void SetSprite(Sprite sprite)
+    {
+        spriteRenderer.sprite = sprite;
+    }
+
     public void SetColor(Color color)
     {
         StopFlash();

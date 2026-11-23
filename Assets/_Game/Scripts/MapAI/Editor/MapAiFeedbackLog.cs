@@ -19,6 +19,7 @@ public sealed class MapAiFeedbackRecord
     public string difficulty;
     public int seed;
     public int targetCount;
+    public int tunnelCount;
     public bool hasRocks;
     public float rockRatio;
     public bool hasOneWay;
@@ -55,6 +56,7 @@ public static class MapAiFeedbackLog
             difficulty = settings.Difficulty.ToString(),
             seed = settings.Seed,
             targetCount = settings.TargetCount,
+            tunnelCount = settings.TunnelCount,
             hasRocks = settings.HasRocks,
             rockRatio = settings.RockRatio,
             hasOneWay = settings.HasOneWay,

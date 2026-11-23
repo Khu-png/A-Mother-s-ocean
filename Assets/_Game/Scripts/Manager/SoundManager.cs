@@ -23,6 +23,10 @@ public class SoundManager : Singleton<SoundManager>
     [SerializeField] private AudioSource musicSource;
     [SerializeField] private AudioSource soundSource;
     [SerializeField] private AudioSource pitchedSoundSource;
+    // One source holds one pitch, so overlapping pitched sounds each need their own.
+    [SerializeField, Min(1)] private int pitchedVoiceCount = 24;
+    private AudioSource[] pitchedVoices;
+    private int nextPitchedVoice;
     private readonly Dictionary<string, AudioClip> musicLookup = new Dictionary<string, AudioClip>();
     private readonly Dictionary<string, AudioClip> soundLookup = new Dictionary<string, AudioClip>();
 
@@ -42,8 +46,27 @@ public class SoundManager : Singleton<SoundManager>
         RegisterSingleton(this);
 
         LoadSettings();
+        BuildPitchedVoices();
         BuildClipLookup();
         isLoaded = true;
+    }
+
+    // The first voice is the source in the scene; the rest are copies of it.
+    private void BuildPitchedVoices()
+    {
+        pitchedVoices = new AudioSource[pitchedVoiceCount];
+        pitchedVoices[0] = pitchedSoundSource;
+        for (int index = 1; index < pitchedVoiceCount; index++)
+        {
+            AudioSource voice = new GameObject("PitchedVoice").AddComponent<AudioSource>();
+            voice.transform.SetParent(transform, false);
+            voice.playOnAwake = false;
+            voice.loop = false;
+            voice.outputAudioMixerGroup = pitchedSoundSource.outputAudioMixerGroup;
+            voice.spatialBlend = pitchedSoundSource.spatialBlend;
+            voice.volume = pitchedSoundSource.volume;
+            pitchedVoices[index] = voice;
+        }
     }
 
     void OnValidate()
@@ -85,8 +108,10 @@ public class SoundManager : Singleton<SoundManager>
     public void PlaySound(string id, float pitch, float volume)
     {
         if (!isLoaded || !isSoundEnabled || !soundLookup.TryGetValue(id, out AudioClip clip)) return;
-        pitchedSoundSource.pitch = pitch;
-        pitchedSoundSource.PlayOneShot(clip, volume);
+        AudioSource voice = pitchedVoices[nextPitchedVoice];
+        nextPitchedVoice = (nextPitchedVoice + 1) % pitchedVoices.Length;
+        voice.pitch = pitch;
+        voice.PlayOneShot(clip, volume);
     }
 
     public void PlayButtonSound(string id = GameConstants.BUTTON_SOUND)
@@ -118,7 +143,7 @@ public class SoundManager : Singleton<SoundManager>
         PlayerPrefs.SetInt(SOUND_KEY, enabled ? 1 : 0);
         PlayerPrefs.Save();
         if (!enabled && soundSource != null) soundSource.Stop();
-        if (!enabled) pitchedSoundSource.Stop();
+        if (!enabled) foreach (AudioSource voice in pitchedVoices) voice.Stop();
     }
 
     public void ToggleMusic()

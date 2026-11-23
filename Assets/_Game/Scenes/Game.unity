@@ -216,6 +216,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 6ceeacfbe15887843bf81b2c39390167, type: 2}
   - {fileID: 11400000, guid: 85601f6c5b9940345800e60c7b065cc5, type: 2}
   - {fileID: 11400000, guid: 8e1ce8e1ce8e1ce8e1ce8e1ce8e1ce81, type: 2}
+  - {fileID: 11400000, guid: 9e1ce9e1ce9e1ce9e1ce9e1ce9e1ce91, type: 2}
+  - {fileID: 11400000, guid: a0e1cea0e1cea0e1cea0e1cea0e1cea1, type: 2}
   levelMap: {fileID: 1037034053}
   cameraController: {fileID: 519420033}
   difficultyConfig: {fileID: 11400000, guid: 4e8a1c3f7b2d4a6c8e0f1a2b3c4d5e6f, type: 2}

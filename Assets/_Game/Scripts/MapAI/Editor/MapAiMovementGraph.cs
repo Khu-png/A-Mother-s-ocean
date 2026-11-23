@@ -19,7 +19,8 @@ public static class MapAiMovementGraph
         for (int i = 0; i < DIRECTIONS.Length; i++)
         {
             Vector2Int next = cell + DIRECTIONS[i];
-            if (CanMove(map, cell, next)) results.Add(next);
+            if (!CanMove(map, cell, next)) continue;
+            results.Add(map.TryGetTunnelExit(next, out Vector2Int exit) ? exit : next);
         }
     }
 
@@ -31,6 +32,18 @@ public static class MapAiMovementGraph
         {
             Vector2Int previous = cell + DIRECTIONS[i];
             if (CanMove(map, previous, cell)) results.Add(previous);
+        }
+        if (map.TryGetTunnelEntrance(cell, out Vector2Int entrance)) AddIncomingThroughTunnel(map, entrance, results);
+    }
+
+    // Whoever can step onto the entrance can also arrive at its exit.
+    private static void AddIncomingThroughTunnel(MapAiMapData map, Vector2Int entrance,
+        List<Vector2Int> results)
+    {
+        for (int i = 0; i < DIRECTIONS.Length; i++)
+        {
+            Vector2Int previous = entrance + DIRECTIONS[i];
+            if (CanMove(map, previous, entrance)) results.Add(previous);
         }
     }
 
@@ -59,6 +72,8 @@ public static class MapAiMovementGraph
         if (MapCode.IsBlock(fromCode) || MapCode.IsBlock(toCode)) return false;
         Vector2Int editorDirection = to - from;
         Vector2Int gameDirection = new Vector2Int(editorDirection.x, -editorDirection.y);
+        if (MapCode.IsConveyor(fromCode) && MapCode.ConveyorDirection(fromCode) != gameDirection) return false;
+        if (MapCode.IsConveyor(toCode) && MapCode.ConveyorDirection(toCode) == -gameDirection) return false;
         return Allows(fromCode, gameDirection, rotationPhase)
             && Allows(toCode, -gameDirection, rotationPhase);
     }

@@ -68,6 +68,8 @@ public partial class GridMap : MonoBehaviour
     {
         inputReader.Reset();
         if (player == null) return;
+        StopConveyorSlide();
+        player.SetRootScale(1f);
         pathTrail.Clear();
         ResetTargets();
         ResetOneWayPaths();
@@ -89,8 +91,10 @@ public partial class GridMap : MonoBehaviour
     {
         MapTile tile = prefabs.CreateTile(root, cell, code,
             CellToLocalPosition(cell), cellSize, out BlockTile block,
-            out OneWayPath path, out RotateButton button);
+            out OneWayPath path, out RotateButton button, out ConveyorTile conveyor, out TunnelTile tunnel);
         tiles.Add(cell, tile);
+        if (conveyor != null) conveyors.Add(cell, conveyor);
+        if (tunnel != null) RegisterTunnel(cell, tunnel);
         if (block != null) blocks.Add(cell, block);
         if (path != null) oneWayPaths.Add(cell, path);
         if (button != null) rotateButtons.Add(cell, button);

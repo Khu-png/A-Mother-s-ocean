@@ -18,21 +18,25 @@ public enum MapAiEditorCommand
 public sealed class MapAiControlPanel
 {
     private const int SAMPLE_COUNT = 5;
-    private const int ICE_BRUSH = 12;
+    private const int ICE_BRUSH = 16;
+    private const int TUNNEL_ENTRANCE_BRUSH = 17;
+    private const int TUNNEL_EXIT_BRUSH = 18;
     private static readonly string[] BRUSH_NAMES =
     {
         "Trống", "Bắt đầu", "Đích", "Cá con", "Đá", "Xoay",
         "Thẳng dọc", "Thẳng ngang", "Góc trái-dưới", "Góc trái-trên",
-        "Góc trên-phải", "Góc phải-dưới", "Cá con băng"
+        "Góc trên-phải", "Góc phải-dưới", "Dòng chảy xuống", "Dòng chảy phải",
+        "Dòng chảy lên", "Dòng chảy trái", "Cá con băng", "Hầm vào", "Hầm ra"
     };
     private static readonly char[] BRUSH_CODES =
     {
-        '.', 'S', 'F', 'T', 'X', 'O', '|', '-', 'A', 'B', 'C', 'E'
+        '.', 'S', 'F', 'T', 'X', 'O', '|', '-', 'A', 'B', 'C', 'E', 'v', '>', '^', '<'
     };
 
     [SerializeField] private Vector2 scroll;
     [SerializeField] private int selectedBrush;
     [SerializeField] private int iceCounter = 2;
+    [SerializeField] private int tunnelPair = 1;
     [SerializeField] private bool lockMode;
     [SerializeField] private bool contentSettings = true;
     [SerializeField] private bool showLevelSave;
@@ -40,8 +44,7 @@ public sealed class MapAiControlPanel
     [SerializeField] private int levelNumber = 1;
     [SerializeField] private int timeLimitSeconds = 120;
 
-    public char? BrushCode => selectedBrush < 0 ? (char?)null
-        : selectedBrush == ICE_BRUSH ? (char)('0' + iceCounter) : BRUSH_CODES[selectedBrush];
+    public char? BrushCode => selectedBrush < 0 ? (char?)null : CodeForBrush(selectedBrush);
     public bool LockMode => lockMode;
     public LevelManager LevelManager => levelManager;
     public int LevelNumber => levelNumber;
@@ -111,6 +114,7 @@ public sealed class MapAiControlPanel
         int maximumTargets = Mathf.Max(0, settings.Columns * settings.Rows - 2);
         settings.TargetCount = EditorGUILayout.IntSlider(
             "Số cá con", settings.TargetCount, 0, maximumTargets);
+        settings.TunnelCount = EditorGUILayout.IntSlider("Số đường hầm", settings.TunnelCount, 0, 4);
         settings.HasRocks = EditorGUILayout.ToggleLeft("Có ô đá", settings.HasRocks);
         if (settings.HasRocks) settings.RockRatio = RatioField("Tỷ lệ đá", settings.RockRatio, 0.75f);
         settings.HasOneWay = EditorGUILayout.ToggleLeft("Có ô một chiều", settings.HasOneWay);
@@ -174,6 +178,26 @@ public sealed class MapAiControlPanel
             EditorGUILayout.EndHorizontal();
         }
         DrawIceBrush();
+        DrawTunnelBrushes();
+    }
+
+    private char CodeForBrush(int brush)
+    {
+        if (brush == ICE_BRUSH) return (char)('0' + iceCounter);
+        if (brush == TUNNEL_ENTRANCE_BRUSH) return (char)('a' + tunnelPair - 1);
+        if (brush == TUNNEL_EXIT_BRUSH) return MapCode.TunnelExitCode(tunnelPair - 1);
+        return BRUSH_CODES[brush];
+    }
+
+    private void DrawTunnelBrushes()
+    {
+        EditorGUILayout.BeginHorizontal();
+        DrawBrushButton(TUNNEL_ENTRANCE_BRUSH);
+        DrawBrushButton(TUNNEL_EXIT_BRUSH);
+        EditorGUILayout.EndHorizontal();
+        EditorGUI.BeginDisabledGroup(selectedBrush != TUNNEL_ENTRANCE_BRUSH && selectedBrush != TUNNEL_EXIT_BRUSH);
+        tunnelPair = EditorGUILayout.IntSlider("Cặp đường hầm", tunnelPair, 1, 4);
+        EditorGUI.EndDisabledGroup();
     }
 
     private void DrawIceBrush()

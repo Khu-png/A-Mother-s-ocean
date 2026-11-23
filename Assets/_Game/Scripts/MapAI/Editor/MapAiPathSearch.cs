@@ -49,15 +49,18 @@ public static class MapAiPathSearch
                 || !MapAiMovementGraph.CanMove(map, current, next, rotationPhase)) continue;
             if (next == result.Finish && collectedTargets.Count < targetCount) continue;
             if (map.IsFrozenAt(next, collectedTargets.Count)) continue;
+            if (map.IsTunnelBlocked(next, visited)) continue;
             hasAvailableMove = true;
             visited[next.x, next.y] = true;
             path.Add(next);
+            Vector2Int landing = EnterTunnel(map, next, visited, path);
             bool collectedTarget = MapCode.IsTarget(map.GetCell(next))
                 && collectedTargets.Add(next);
             int nextRotationPhase = map.GetCell(next) == 'O'
                 ? (rotationPhase + 1) % 4 : rotationPhase;
-            bool shouldContinue = Search(map, budget, result, next, visited,
+            bool shouldContinue = Search(map, budget, result, landing, visited,
                 path, collectedTargets, targetCount, nextRotationPhase);
+            if (landing != next) LeaveTunnel(landing, visited, path);
             if (collectedTarget) collectedTargets.Remove(next);
             path.RemoveAt(path.Count - 1);
             visited[next.x, next.y] = false;
@@ -69,6 +72,22 @@ public static class MapAiPathSearch
         if (collectedTargets.Count > 0 && collectedTargets.Count == targetCount - 1)
             RecordNearWinDeadEnd(result, path);
         return true;
+    }
+
+    // Stepping onto an entrance puts the shark out of the exit: both count as swum.
+    private static Vector2Int EnterTunnel(MapAiMapData map, Vector2Int cell, bool[,] visited,
+        List<Vector2Int> path)
+    {
+        if (!map.TryGetTunnelExit(cell, out Vector2Int exit)) return cell;
+        visited[exit.x, exit.y] = true;
+        path.Add(exit);
+        return exit;
+    }
+
+    private static void LeaveTunnel(Vector2Int exit, bool[,] visited, List<Vector2Int> path)
+    {
+        path.RemoveAt(path.Count - 1);
+        visited[exit.x, exit.y] = false;
     }
 
     private static void RecordSolution(MapAiMapData map, MapAiAnalysisResult result,
@@ -116,6 +135,7 @@ public static class MapAiPathSearch
             Vector2Int current = route[i];
             visited[current.x, current.y] = true;
             if (MapCode.IsTarget(map.GetCell(current))) collected.Add(current);
+            if (MapCode.IsTunnelEntrance(map.GetCell(current))) continue;
             int alternatives = CountAvailableMoves(map, current, visited,
                 rotationPhase, collected.Count, targets.Count, finish);
             if (alternatives > 1) decisions++;
@@ -137,6 +157,7 @@ public static class MapAiPathSearch
                 || !MapAiMovementGraph.CanMove(map, current, next, rotationPhase)) continue;
             if (next == finish && collectedTargets < targetCount) continue;
             if (map.IsFrozenAt(next, collectedTargets)) continue;
+            if (map.IsTunnelBlocked(next, visited)) continue;
             count++;
         }
         return count;

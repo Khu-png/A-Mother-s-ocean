@@ -7,18 +7,22 @@ public class MapBuilderWindow : EditorWindow
     {
         "Empty .", "Start S", "Finish F", "Target T", "Block X", "Rotate O",
         "Straight |", "Straight -", "Corner A LD", "Corner B LU", "Corner C UR", "Corner E RD",
-        "Ice baby 1-9"
+        "Current v down", "Current > right", "Current ^ up", "Current < left", "Ice baby 1-9",
+        "Tunnel in", "Tunnel out"
     };
 
-    private const int ICE_BRUSH = 12;
+    private const int ICE_BRUSH = 16;
+    private const int TUNNEL_ENTRANCE_BRUSH = 17;
+    private const int TUNNEL_EXIT_BRUSH = 18;
 
-    private readonly char[] brushCodes = { '.', 'S', 'F', 'T', 'X', 'O', '|', '-', 'A', 'B', 'C', 'E' };
+    private readonly char[] brushCodes = { '.', 'S', 'F', 'T', 'X', 'O', '|', '-', 'A', 'B', 'C', 'E', 'v', '>', '^', '<' };
     private MapBuilderGridState grid = new MapBuilderGridState(6, 5);
     private LevelData levelData;
     [SerializeField] private LevelManager levelManager;
     private Vector2 scroll;
     private int selectedBrush;
     private int iceCounter = 2;
+    private int tunnelPair = 1;
     private int width = 6;
     private int height = 5;
     private int timeLimitSeconds = 120;
@@ -77,6 +81,8 @@ public class MapBuilderWindow : EditorWindow
         selectedBrush = GUILayout.SelectionGrid(selectedBrush, brushNames, 3);
         if (selectedBrush == ICE_BRUSH)
             iceCounter = EditorGUILayout.IntSlider("Ice counter", iceCounter, 1, 9);
+        if (selectedBrush == TUNNEL_ENTRANCE_BRUSH || selectedBrush == TUNNEL_EXIT_BRUSH)
+            tunnelPair = EditorGUILayout.IntSlider("Tunnel pair", tunnelPair, 1, 4);
     }
 
     private void DrawGrid()
@@ -105,7 +111,7 @@ public class MapBuilderWindow : EditorWindow
         GUI.backgroundColor = CellColor(code);
         if (GUILayout.Button(CellLabel(code), GUILayout.Width(46f), GUILayout.Height(34f)))
         {
-            grid.SetCell(x, y, selectedBrush == ICE_BRUSH ? (char)('0' + iceCounter) : brushCodes[selectedBrush]);
+            grid.SetCell(x, y, BrushCodeFor(selectedBrush));
         }
 
         GUI.backgroundColor = Color.white;
@@ -165,6 +171,14 @@ public class MapBuilderWindow : EditorWindow
             grid.ToRows(), timeLimitSeconds, out levelData);
     }
 
+    private char BrushCodeFor(int brush)
+    {
+        if (brush == ICE_BRUSH) return (char)('0' + iceCounter);
+        if (brush == TUNNEL_ENTRANCE_BRUSH) return (char)('a' + tunnelPair - 1);
+        if (brush == TUNNEL_EXIT_BRUSH) return MapCode.TunnelExitCode(tunnelPair - 1);
+        return brushCodes[brush];
+    }
+
     private string CellLabel(char code)
     {
         if (code == '.') return ".";
@@ -179,6 +193,8 @@ public class MapBuilderWindow : EditorWindow
         if (code == 'F') return new Color(0.45f, 0.65f, 1f);
         if (code == 'T') return new Color(1f, 0.72f, 0.15f);
         if (MapCode.IsIce(code)) return new Color(0.45f, 0.85f, 1f);
+        if (MapCode.IsConveyor(code)) return new Color(0.2f, 0.78f, 0.55f);
+        if (MapCode.IsTunnel(code)) return MapTunnelColors.For(code);
         if (code == 'X') return new Color(0.12f, 0.12f, 0.12f);
         if (code == 'O') return new Color(1f, 0.48f, 0.12f);
         if (MapCode.IsOneWay(code)) return new Color(0.1f, 0.55f, 0.75f);

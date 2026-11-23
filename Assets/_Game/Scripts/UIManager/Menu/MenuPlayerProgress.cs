@@ -120,6 +120,12 @@ public static class MenuPlayerProgress
         return true;
     }
 
+    public static void ResetCoins()
+    {
+        PlayerPrefs.SetInt(CoinsKey, 0);
+        PlayerPrefs.Save();
+    }
+
     private static void SpendCoins(int amount)
     {
         PlayerPrefs.SetInt(CoinsKey, Coins - amount);

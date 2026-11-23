@@ -85,6 +85,8 @@ public partial class GridMap
         finishPoint.ApplyWinFade(progress);
         pathTrail.ApplyWinFade(progress);
         foreach (MapTile tile in tiles.Values) tile.ApplyWinDetailFade(progress);
+        foreach (ConveyorTile conveyor in conveyors.Values) conveyor.ApplyFade(progress);
+        FadeTunnels(progress);
     }
 
     private void ApplyBaseWave(float elapsed)

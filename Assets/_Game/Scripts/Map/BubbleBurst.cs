@@ -7,10 +7,12 @@ public sealed class EffectSprites
     [SerializeField] private Sprite bubble;
     [SerializeField] private Sprite sparkle;
     [SerializeField] private Sprite ring;
+    [SerializeField] private Sprite[] streaks;
 
     public Sprite Bubble => bubble;
     public Sprite Sparkle => sparkle;
     public Sprite Ring => ring;
+    public Sprite RandomStreak => streaks[Random.Range(0, streaks.Length)];
 }
 
 // Prewarmed ring buffer of effect pieces; reusing the oldest one keeps bursts allocation-free.
@@ -69,6 +71,25 @@ public sealed class BubbleBurst
         BubbleParticle ring = NextBubble();
         ring.Launch(localPosition + Vector3.back * 0.04f, Vector3.zero, size * CELL_SIZE, 0.45f, color);
         ring.Style(SPRITES.Ring, FxStyle.Ring, 0f, 0f, 0f);
+    }
+
+    // Thin streaks of air laid along the heading, left behind as the shark rushes through.
+    public void PlayWind(Vector3 localPosition, Vector2Int direction, int count, float size)
+    {
+        Vector3 heading = new Vector3(direction.x, direction.y, 0f);
+        Vector3 side = new Vector3(-direction.y, direction.x, 0f);
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        for (int index = 0; index < count; index++)
+        {
+            Vector3 offset = side * (Random.Range(-0.38f, 0.38f) * CELL_SIZE)
+                + heading * (Random.Range(-0.3f, 0.3f) * CELL_SIZE);
+            BubbleParticle streak = NextBubble();
+            streak.Launch(localPosition + offset + Vector3.back * 0.06f, -heading * (CELL_SIZE * 1.4f),
+                size * CELL_SIZE * Random.Range(0.6f, 1.1f), Random.Range(0.3f, 0.45f),
+                new Color(1f, 1f, 1f, 0.85f));
+            streak.Style(SPRITES.RandomStreak, FxStyle.Streak, 0f, 0f, 0f);
+            streak.Orient(angle);
+        }
     }
 
     // Bubbles orbit the centre while being pulled inward, like a small whirlpool.
