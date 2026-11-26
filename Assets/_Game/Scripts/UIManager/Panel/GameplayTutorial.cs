@@ -2,19 +2,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Every tutorial is a short run of pages shown before the first move: each page points at
+// something, and a tap or a swipe turns to the next. Which pages a level has is in
+// GameplayIntroPages.
 public sealed class GameplayTutorial : MonoBehaviour
 {
-    private enum TutorialStep
-    {
-        Move,
-        FindBaby,
-        Finish,
-        Rocks,
-        Intro
-    }
-
-    private const int TUTORIAL_LEVEL = 1;
-    private const int ROCKS_TUTORIAL_LEVEL = 2;
     [SerializeField] private GameObject tutorialRoot;
     [SerializeField] private TextMeshProUGUI dialogueText;
     [SerializeField] private Image handIcon;
@@ -25,37 +17,25 @@ public sealed class GameplayTutorial : MonoBehaviour
     [SerializeField, Min(0f)] private float repeatDelay = 0.3f;
     [SerializeField, Min(0f)] private float focusPulse = 0.08f;
     private LevelManager levelManager;
-    private TutorialStep step;
     private TutorialPage[] pages = new TutorialPage[0];
     private int pageIndex;
     private Color handColor;
     private float animationTime;
-    private bool finishHintDismissed;
     private Vector2 defaultFocusSize;
 
     void OnEnable()
     {
         levelManager = LevelManager.Ins;
-        levelManager.PlayerMoved += HandlePlayerMoved;
-        levelManager.PlayerStepCompleted += HandlePlayerStepCompleted;
-        levelManager.TargetProgressChanged += HandleTargetProgress;
         handColor = handIcon.color;
         defaultFocusSize = focusIcon.rectTransform.sizeDelta;
-    }
-
-    void OnDisable()
-    {
-        levelManager.PlayerMoved -= HandlePlayerMoved;
-        levelManager.PlayerStepCompleted -= HandlePlayerStepCompleted;
-        levelManager.TargetProgressChanged -= HandleTargetProgress;
     }
 
     void LateUpdate()
     {
         if (!tutorialRoot.activeSelf) return;
-        if (step == TutorialStep.Intro && levelManager.CurrentLevel.ConsumeTutorialTap())
+        if (levelManager.CurrentLevel.ConsumeTutorialAdvance())
         {
-            AdvanceIntro();
+            Advance();
             return;
         }
         RefreshFocus();
@@ -63,29 +43,17 @@ public sealed class GameplayTutorial : MonoBehaviour
         AnimateHand();
     }
 
+    // Starts the level's pages from the first one, if it has any and the shark has not moved.
     public void Refresh()
     {
         levelManager.CurrentLevel.SetTutorialLock(false);
-        if (levelManager.CurrentLevelNumber == ROCKS_TUTORIAL_LEVEL)
-        {
-            RefreshRocksTutorial();
-            return;
-        }
         pages = GameplayIntroPages.For(levelManager.CurrentLevelNumber);
-        if (pages.Length > 0)
-        {
-            RefreshIntro();
-            return;
-        }
-        if (levelManager.CollectedTargetCount == 0) finishHintDismissed = false;
-        bool shouldShow = levelManager.CurrentLevelNumber == TUTORIAL_LEVEL
-            && !finishHintDismissed;
+        bool shouldShow = pages.Length > 0 && !levelManager.HasPlayerMoved;
         tutorialRoot.SetActive(shouldShow);
         if (!shouldShow) return;
-
-        if (levelManager.CollectedTargetCount > 0) ShowFinish();
-        else if (levelManager.HasPlayerMoved) ShowFindBaby();
-        else ShowMove();
+        levelManager.CurrentLevel.SetTutorialLock(true);
+        pageIndex = 0;
+        ShowPage();
     }
 
     public void Hide()
@@ -94,25 +62,7 @@ public sealed class GameplayTutorial : MonoBehaviour
         levelManager.CurrentLevel.SetTutorialLock(false);
     }
 
-    private void RefreshRocksTutorial()
-    {
-        bool shouldShow = !levelManager.HasPlayerMoved;
-        tutorialRoot.SetActive(shouldShow);
-        if (shouldShow) ShowStep(TutorialStep.Rocks, "You can't pass through these rocks!");
-    }
-
-    // Tap-through intro pages before the first move, one per new kind of tile.
-    private void RefreshIntro()
-    {
-        bool shouldShow = !levelManager.HasPlayerMoved;
-        tutorialRoot.SetActive(shouldShow);
-        if (!shouldShow) return;
-        levelManager.CurrentLevel.SetTutorialLock(true);
-        pageIndex = 0;
-        ShowStep(TutorialStep.Intro, pages[pageIndex].Message);
-    }
-
-    private void AdvanceIntro()
+    private void Advance()
     {
         pageIndex++;
         if (pageIndex >= pages.Length)
@@ -120,47 +70,12 @@ public sealed class GameplayTutorial : MonoBehaviour
             Hide();
             return;
         }
-        ShowStep(TutorialStep.Intro, pages[pageIndex].Message);
+        ShowPage();
     }
 
-    private void HandlePlayerMoved()
+    private void ShowPage()
     {
-        if (!tutorialRoot.activeSelf) return;
-        if (step == TutorialStep.Move) ShowFindBaby();
-        else if (step == TutorialStep.Rocks) tutorialRoot.SetActive(false);
-    }
-
-    private void HandlePlayerStepCompleted()
-    {
-        if (step != TutorialStep.Finish) return;
-        finishHintDismissed = true;
-        tutorialRoot.SetActive(false);
-    }
-
-    private void HandleTargetProgress(int collected, int total)
-    {
-        if (total > 0 && collected == total) ShowFinish();
-    }
-
-    private void ShowMove()
-    {
-        ShowStep(TutorialStep.Move, "Swipe right to move");
-    }
-
-    private void ShowFindBaby()
-    {
-        ShowStep(TutorialStep.FindBaby, "Find the baby shark");
-    }
-
-    private void ShowFinish()
-    {
-        ShowStep(TutorialStep.Finish, "Reach the finish line");
-    }
-
-    private void ShowStep(TutorialStep nextStep, string message)
-    {
-        step = nextStep;
-        dialogueText.text = message;
+        dialogueText.text = pages[pageIndex].Message;
         animationTime = 0f;
         handIcon.color = handColor;
         RefreshFocus();
@@ -168,7 +83,7 @@ public sealed class GameplayTutorial : MonoBehaviour
 
     private void RefreshFocus()
     {
-        TutorialFocusData focus = levelManager.GetTutorialFocus(FocusKind());
+        TutorialFocusData focus = levelManager.GetTutorialFocus(pages[pageIndex].Focus);
         Vector2 anchor = PortraitScreen.ToFrameNormalized(focus.ScreenPosition);
         TutorialHandMotion.PlaceAtAnchor(handIcon.rectTransform, anchor, handOffset);
         TutorialHandMotion.PlaceAtAnchor(focusIcon.rectTransform, anchor, Vector2.zero);
@@ -178,25 +93,17 @@ public sealed class GameplayTutorial : MonoBehaviour
         focusIcon.color = focus.Color;
     }
 
-    private TutorialFocusKind FocusKind()
-    {
-        if (step == TutorialStep.Move) return TutorialFocusKind.Player;
-        if (step == TutorialStep.Rocks) return TutorialFocusKind.Rock;
-        if (step == TutorialStep.Intro) return pages[pageIndex].Focus;
-        return step == TutorialStep.FindBaby
-            ? TutorialFocusKind.Target : TutorialFocusKind.Finish;
-    }
-
     private void AnimateFocus()
     {
         float wave = (Mathf.Sin(Time.unscaledTime * 4f) + 1f) * 0.5f;
         focusIcon.rectTransform.localScale = Vector3.one * (1f + wave * focusPulse);
     }
 
+    // The hand swipes over the mother shark, and points at everything else.
     private void AnimateHand()
     {
         animationTime += Time.unscaledDeltaTime;
-        if (step == TutorialStep.Move)
+        if (pages[pageIndex].Focus == TutorialFocusKind.Player)
             TutorialHandMotion.Swipe(handIcon, handColor, handOffset, swipeDistance,
                 animationTime, animationDuration, repeatDelay);
         else TutorialHandMotion.Point(handIcon, handColor, handOffset, animationTime);

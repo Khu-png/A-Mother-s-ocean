@@ -1,18 +1,19 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Opening a chest rolls what is inside and keeps it at once, then ChestOpenEffect shows it.
 public sealed class MenuGiftPage : MonoBehaviour
 {
     [SerializeField] private GameObject[] rewardStateElements;
     [SerializeField] private GameObject noRewardState;
     [SerializeField] private Button openButton;
     [SerializeField] private TMP_Text openButtonLabel;
-    [SerializeField] private TMP_Text[] rewardQuantities;
-    [SerializeField, Min(0f)] private float openingDuration = 0.45f;
-    [SerializeField, Min(0f)] private float receivedDuration = 0.6f;
+    [SerializeField] private ChestOpenEffect openEffect;
     private MenuCatalog catalog;
+
     public void Initialize(MenuCatalog menuCatalog)
     {
         catalog = menuCatalog;
@@ -30,8 +31,6 @@ public sealed class MenuGiftPage : MonoBehaviour
         openButtonLabel.text = catalog.GiftRewardsEnabled
             ? $"Open x{MenuPlayerProgress.Chests}"
             : "Unavailable";
-        for (int i = 0; i < rewardQuantities.Length; i++)
-            rewardQuantities[i].text = catalog.GiftRewardsEnabled ? $"x{catalog.GiftRewards[i].Amount}" : "x--";
     }
 
     void OnDestroy()
@@ -41,17 +40,17 @@ public sealed class MenuGiftPage : MonoBehaviour
 
     private void OpenGift()
     {
-        StartCoroutine(PlayOpening());
+        List<ChestReward> rewards = catalog.ChestLoot.Roll(catalog.Skins);
+        MenuPlayerProgress.OpenChest(rewards);
+        StartCoroutine(PlayOpening(rewards));
     }
 
-    private IEnumerator PlayOpening()
+    private IEnumerator PlayOpening(List<ChestReward> rewards)
     {
         openButton.interactable = false;
         openButtonLabel.text = "Opening...";
-        yield return new WaitForSecondsRealtime(openingDuration);
-        MenuPlayerProgress.ClaimGift(catalog.GiftRewards);
-        openButtonLabel.text = "Received";
-        yield return new WaitForSecondsRealtime(receivedDuration);
+        openEffect.Play(rewards, catalog);
+        while (openEffect.IsPlaying) yield return null;
         Refresh();
     }
 }

@@ -15,17 +15,31 @@ public readonly struct TutorialPage
 // Tap-through intros shown before the first move of the level that brings a new kind of tile.
 public static class GameplayIntroPages
 {
+    public const int MOVE_LEVEL = 1;
+    public const int ROCKS_LEVEL = 2;
     public const int PIPES_LEVEL = 3;
     public const int ICE_LEVEL = 8;
     public const int CURRENT_LEVEL = 9;
     public const int TUNNEL_LEVEL = 10;
-    private const string NEXT = "\n<size=55%>Tap to continue</size>";
-    private const string START = "\n<size=55%>Tap to start</size>";
+    private const string NEXT = "\n<size=55%>Tap or swipe to continue</size>";
+    private const string START = "\n<size=55%>Tap or swipe to start</size>";
 
     public static TutorialPage[] For(int level)
     {
         switch (level)
         {
+            case MOVE_LEVEL:
+                return new[]
+                {
+                    new TutorialPage("Swipe to move your shark!" + NEXT, TutorialFocusKind.Player),
+                    new TutorialPage("Find the baby shark" + NEXT, TutorialFocusKind.Target),
+                    new TutorialPage("Then reach the finish line" + START, TutorialFocusKind.Finish)
+                };
+            case ROCKS_LEVEL:
+                return new[]
+                {
+                    new TutorialPage("You can't pass through these rocks!" + START, TutorialFocusKind.Rock)
+                };
             case PIPES_LEVEL:
                 return new[]
                 {

@@ -42,9 +42,12 @@ public sealed class LevelDifficultyTier
 {
     [SerializeField] private LevelDifficulty difficulty;
     [SerializeField, Min(0)] private int coinReward = 20;
+    [Tooltip("Chance (0-1) that winning a level of this difficulty drops a gift chest.")]
+    [SerializeField, Range(0f, 1f)] private float chestChance;
 
     public LevelDifficulty Difficulty => difficulty;
     public int CoinReward => coinReward;
+    public float ChestChance => chestChance;
 }
 
 // The one place that says how hard each level is. Priority: an explicit level entry,
@@ -58,6 +61,10 @@ public sealed class LevelDifficultyConfig : ScriptableObject
     [Tooltip("Patterns such as 'every level ending in 5'. The first matching rule wins.")]
     [SerializeField] private LevelDifficultyRule[] rules = new LevelDifficultyRule[0];
     [SerializeField] private LevelDifficultyTier[] tiers = new LevelDifficultyTier[0];
+    [Tooltip("After this many wins in a row without a chest, the next win drops one.")]
+    [SerializeField, Min(1)] private int chestGuaranteeAfter = 8;
+
+    public int ChestGuaranteeAfter => chestGuaranteeAfter;
 
     public LevelDifficulty GetDifficulty(int levelNumber)
     {
@@ -78,6 +85,16 @@ public sealed class LevelDifficultyConfig : ScriptableObject
         for (int i = 0; i < tiers.Length; i++)
         {
             if (tiers[i].Difficulty == difficulty) return tiers[i].CoinReward;
+        }
+        throw new UnityException($"{name}: no tier is defined for {difficulty}.");
+    }
+
+    public float GetChestChance(int levelNumber)
+    {
+        LevelDifficulty difficulty = GetDifficulty(levelNumber);
+        for (int i = 0; i < tiers.Length; i++)
+        {
+            if (tiers[i].Difficulty == difficulty) return tiers[i].ChestChance;
         }
         throw new UnityException($"{name}: no tier is defined for {difficulty}.");
     }

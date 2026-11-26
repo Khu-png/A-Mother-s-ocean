@@ -46,6 +46,7 @@ public partial class GridMap
         pathTrail = null;
         bubbles = null;
         iceShards = null;
+        rockDebris = null;
         gridVisualRoot = null;
         boardLayout = default;
         layoutRootScale = 1f;

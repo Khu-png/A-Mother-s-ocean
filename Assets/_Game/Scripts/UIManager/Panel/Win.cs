@@ -12,6 +12,7 @@ public class Win : UICanvas
     [SerializeField] private TMP_Text claimText;
     [SerializeField] private TMP_Text walletText;
     [SerializeField] private ParticleImage[] confettiEffects;
+    [SerializeField] private ChestReceiveEffect chestReceive;
     [Header("Payout")]
     // Every coin of the reward makes one tick and takes one off the number, from the moment
     // Claim is pressed; the flying coins carry them to the wallet, which goes up as they land.
@@ -107,6 +108,7 @@ public class Win : UICanvas
         sequenceAnimator.Update(0f);
         do { yield return null; }
         while (sequenceAnimator.GetCurrentAnimatorStateInfo(0).normalizedTime < 1f);
+        if (LevelManager.Ins.PendingWinChest) yield return PlayChestReceive();
         readyToClaim = true;
         claimButton.interactable = true;
         sequence = null;
@@ -145,6 +147,14 @@ public class Win : UICanvas
         sequenceAnimator.speed = 1f;
         sequence = null;
         LevelManager.Ins.ContinueAfterWin();
+    }
+
+    // A chest dropped by this win lands over the finished win screen like an introduction;
+    // Claim stays locked until it has faded.
+    private IEnumerator PlayChestReceive()
+    {
+        chestReceive.Play();
+        while (chestReceive.IsPlaying) yield return null;
     }
 
     // Enough flying coins to carry the reward at the tick pace; each carries an equal share.

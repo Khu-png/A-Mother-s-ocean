@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -48,10 +49,12 @@ public class BlockTile : MonoBehaviour
         feedbackRoutine = StartCoroutine(Pulse());
     }
 
-    public void PlayBreak()
+    // The rock flashes at the hit, squeezes, and bursts into the path under it; shattered
+    // is called at the moment it bursts, for the debris.
+    public void PlayBreak(Action shattered)
     {
         if (feedbackRoutine != null) StopCoroutine(feedbackRoutine);
-        feedbackRoutine = StartCoroutine(BreakReaction());
+        feedbackRoutine = StartCoroutine(BreakReaction(shattered));
     }
 
     private IEnumerator Pulse()
@@ -62,11 +65,13 @@ public class BlockTile : MonoBehaviour
         feedbackRoutine = null;
     }
 
-    private IEnumerator BreakReaction()
+    private IEnumerator BreakReaction(Action shattered)
     {
         Vector3 obstacleScale = tileTransform.localScale;
+        tile.Flash(Color.white, 0.12f);
         yield return AnimateScale(obstacleScale, obstacleScale * 0.82f, 0.07f);
-        tile.ApplyObstacleBreak(pathSprite, pathDepthMaterial, pathScale * 0.78f);
+        tile.ApplyObstacleBreak(pathSprite, pathDepthMaterial, pathScale * 0.78f, pathScale);
+        shattered();
         yield return AnimateScale(pathScale * 0.78f, pathScale * 1.12f, 0.12f);
         yield return AnimateScale(pathScale * 1.12f, pathScale, 0.15f);
         tileTransform.localScale = pathScale;

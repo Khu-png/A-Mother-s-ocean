@@ -4,27 +4,27 @@ using UnityEngine;
 public partial class GridMap
 {
     private bool tutorialInputLocked;
-    private bool tutorialTapPending;
+    private bool tutorialAdvancePending;
 
-    // While a tutorial intro is up, swipes are ignored and a tap advances it.
+    // While a tutorial page is up, the shark does not move and a tap or a swipe turns the page.
     public void SetTutorialLock(bool locked)
     {
         tutorialInputLocked = locked;
-        tutorialTapPending = false;
+        tutorialAdvancePending = false;
         inputReader.Reset();
     }
 
-    public bool ConsumeTutorialTap()
+    public bool ConsumeTutorialAdvance()
     {
-        bool tapped = tutorialTapPending;
-        tutorialTapPending = false;
-        return tapped;
+        bool advanced = tutorialAdvancePending;
+        tutorialAdvancePending = false;
+        return advanced;
     }
 
-    private void ReadTutorialTap()
+    private void ReadTutorialAdvance()
     {
-        bool canTap = !LoadingManager.Ins.IsLoading && GameManager.IsState(GameState.Gameplay);
-        if (inputReader.TryReadTap(canTap, out Vector2 _)) tutorialTapPending = true;
+        bool canAdvance = !LoadingManager.Ins.IsLoading && GameManager.IsState(GameState.Gameplay);
+        if (inputReader.TryReadAdvance(canAdvance)) tutorialAdvancePending = true;
     }
 
     public TutorialFocusData GetTutorialFocus(TutorialFocusKind kind)

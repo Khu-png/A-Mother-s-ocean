@@ -107,14 +107,16 @@ public class MapTile : MonoBehaviour
         spriteRenderer.color = color;
     }
 
+    // startScale is where the pop begins; finalScale is where the tile ends up, and the base
+    // shown when the board is cleared away is sized for that.
     public void ApplyObstacleBreak(Sprite pathSprite, Material depthMaterial,
-        Vector3 pathScale)
+        Vector3 startScale, Vector3 finalScale)
     {
-        cachedTransform.localScale = pathScale;
+        cachedTransform.localScale = startScale;
         spriteRenderer.sprite = pathSprite;
         spriteRenderer.color = Color.white;
         winVisual.ApplyObstacleBreak(depthMaterial);
-        winVisual.ConfigureBase(configuredCellSize, pathScale);
+        winVisual.ConfigureBase(configuredCellSize, finalScale);
     }
 
     public void ConfigureVisuals(SpriteRenderer setupRenderer, TextMesh setupLabel)

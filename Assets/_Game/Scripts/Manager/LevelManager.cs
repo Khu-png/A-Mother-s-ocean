@@ -15,8 +15,11 @@ public class LevelManager : Singleton<LevelManager>
     private float freezeRemaining;
     private float freezeDuration;
     private int displayedSecond;
+    private bool winFixedChest;
+    private bool winRandomChest;
     public int CurrentLevelNumber => currentLevelIndex + 1;
     public GridMap CurrentLevel => currentLevel;
+    public bool PendingWinChest => winFixedChest || winRandomChest;
     public bool HasPlayerMoved { get; private set; }
     public int CollectedTargetCount { get; private set; }
     public int TotalTargetCount { get; private set; }
@@ -168,16 +171,23 @@ public class LevelManager : Singleton<LevelManager>
 
     public void OnWin()
     {
+        winFixedChest = levels[currentLevelIndex].GrantsGiftChest
+            && !MenuPlayerProgress.IsLevelChestClaimed(CurrentLevelNumber);
+        winRandomChest = MenuPlayerProgress.RollChestDrop(difficultyConfig.GetChestChance(CurrentLevelNumber),
+            difficultyConfig.ChestGuaranteeAfter);
         GameManager.Ins.OnFinish();
     }
 
+    public LevelDifficulty CurrentDifficulty => difficultyConfig.GetDifficulty(CurrentLevelNumber);
+
     public int PendingWinCoins => difficultyConfig.GetCoinReward(CurrentLevelNumber);
 
+    // Keeps the coins and any chest the win showed (PendingWinChest), fixed for the level or by chance.
     public void ClaimWinReward()
     {
-        LevelData completedLevel = levels[currentLevelIndex];
         MenuPlayerProgress.GrantCompletionCoins(PendingWinCoins);
-        if (completedLevel.GrantsGiftChest) MenuPlayerProgress.GrantChestForLevel(CurrentLevelNumber);
+        if (winFixedChest) MenuPlayerProgress.GrantChestForLevel(CurrentLevelNumber);
+        MenuPlayerProgress.RecordChestRoll(winRandomChest);
         int nextIndex = currentLevelIndex + 1;
         if (HasLevelData(nextIndex)) PlayerPrefs.SetInt(CurrentLevelKey, nextIndex + 1);
         PlayerPrefs.Save();

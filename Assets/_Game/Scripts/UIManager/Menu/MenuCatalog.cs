@@ -32,20 +32,12 @@ public sealed class MenuPowerUpOffer
     [SerializeField] private MenuPowerUpId id;
     [SerializeField, Min(1)] private int amount = 1;
     [SerializeField, Min(0)] private int price;
+    [SerializeField] private Sprite icon;
 
     public MenuPowerUpId Id => id;
     public int Amount => amount;
     public int Price => price;
-}
-
-[Serializable]
-public sealed class MenuGiftReward
-{
-    [SerializeField] private MenuPowerUpId id;
-    [SerializeField, Min(1)] private int amount = 1;
-
-    public MenuPowerUpId Id => id;
-    public int Amount => amount;
+    public Sprite Icon => icon;
 }
 
 [CreateAssetMenu(fileName = "MenuCatalog", menuName = "A Mother's Ocean/Menu Catalog")]
@@ -56,14 +48,16 @@ public sealed class MenuCatalog : ScriptableObject
     [SerializeField] private MenuSkinOffer[] skins;
     [SerializeField] private MenuPowerUpOffer[] powerUps;
     [SerializeField, Min(0)] private int heartPrice = 250;
-    [SerializeField] private MenuGiftReward[] giftRewards;
+    [SerializeField] private Sprite heartIcon;
+    [SerializeField] private ChestLootTable chestLoot;
 
     public bool PurchasesEnabled => purchasesEnabled;
     public bool GiftRewardsEnabled => giftRewardsEnabled;
     public MenuSkinOffer[] Skins => skins;
     public MenuPowerUpOffer[] PowerUps => powerUps;
     public int HeartPrice => heartPrice;
-    public MenuGiftReward[] GiftRewards => giftRewards;
+    public Sprite HeartIcon => heartIcon;
+    public ChestLootTable ChestLoot => chestLoot;
     public string DefaultSkinId => skins[0].Id;
     public MenuPowerUpOffer GetPowerUp(MenuPowerUpId id)
     {

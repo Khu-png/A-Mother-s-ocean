@@ -7,6 +7,7 @@ public partial class GridMap
     private Action<BlockTile, Vector2> hammerTargetCallback;
     private bool hammerSelecting;
     private bool hammerImpactPending;
+    private RockDebris rockDebris;
 
     public bool IsHammerSelecting => hammerSelecting;
     public bool IsPowerUpBusy => hammerSelecting || hammerImpactPending;
@@ -45,8 +46,17 @@ public partial class GridMap
             throw new UnityException("Hammer target is not a registered obstacle.");
         blocks.Remove(cell);
         hammerImpactPending = false;
-        target.PlayBreak();
+        target.PlayBreak(() => PlayRockBreak(cell));
         cameraController.PlayImpactImpulse(0.24f, 0.08f);
+    }
+
+    // The rock bursts: stone and silt fly and a shock ring runs.
+    private void PlayRockBreak(Vector2Int cell)
+    {
+        Vector3 position = CellToLocalPosition(cell);
+        rockDebris.Play(position);
+        bubbles.PlayRing(position, 1.5f, new Color(1f, 1f, 1f, 0.7f));
+        SoundManager.Ins.PlaySound(GameConstants.ROCK_BREAK_SOUND);
     }
 
     private void ReadHammerInput()

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class MenuPlayerProgress
@@ -11,6 +12,7 @@ public static class MenuPlayerProgress
     private const string POWER_UP_PREFIX = "PowerUp_";
     private const string CLAIMED_CHEST_PREFIX = "ClaimedGiftLevel_";
     private const string LIVES_KEY = "Lives";
+    private const string CHEST_MISSES_KEY = "ChestMissStreak";
     private const string NEW_SKIN_KEY = "HasNewSkin";
 
     public static int Coins => Mathf.Max(0, PlayerPrefs.GetInt(CoinsKey, 0));
@@ -89,20 +91,44 @@ public static class MenuPlayerProgress
         PlayerPrefs.Save();
     }
 
-    public static void ClaimGift(MenuGiftReward[] rewards)
+    // Opens one chest and keeps what was rolled, before any animation plays, so closing the
+    // game halfway through cannot lose or repeat the reward.
+    public static void OpenChest(List<ChestReward> rewards)
     {
         if (Chests <= 0) throw new UnityException("No gift chest is available.");
         PlayerPrefs.SetInt(CHESTS_KEY, Chests - 1);
-        for (int i = 0; i < rewards.Length; i++) AddPowerUp(rewards[i].Id, rewards[i].Amount);
+        for (int i = 0; i < rewards.Count; i++) Keep(rewards[i]);
         PlayerPrefs.Save();
     }
 
-    public static void GrantChestForLevel(int levelNumber)
+    // True when this level's fixed chest was newly granted.
+    public static bool GrantChestForLevel(int levelNumber)
     {
         string claimKey = CLAIMED_CHEST_PREFIX + levelNumber;
-        if (PlayerPrefs.GetInt(claimKey, 0) == 1) return;
+        if (PlayerPrefs.GetInt(claimKey, 0) == 1) return false;
         PlayerPrefs.SetInt(claimKey, 1);
         PlayerPrefs.SetInt(CHESTS_KEY, Chests + 1);
+        PlayerPrefs.Save();
+        return true;
+    }
+
+    public static bool IsLevelChestClaimed(int levelNumber)
+    {
+        return PlayerPrefs.GetInt(CLAIMED_CHEST_PREFIX + levelNumber, 0) == 1;
+    }
+
+    // Does this win drop a chest by chance? After guaranteeAfter wins in a row without one the
+    // next win always does, so bad luck cannot run on. Only asks; RecordChestRoll keeps it.
+    public static bool RollChestDrop(float chance, int guaranteeAfter)
+    {
+        return PlayerPrefs.GetInt(CHEST_MISSES_KEY, 0) >= guaranteeAfter || UnityEngine.Random.value < chance;
+    }
+
+    // Keeps the outcome of a roll once the win is claimed: the chest, or one more miss.
+    public static void RecordChestRoll(bool dropped)
+    {
+        PlayerPrefs.SetInt(CHEST_MISSES_KEY, dropped ? 0 : PlayerPrefs.GetInt(CHEST_MISSES_KEY, 0) + 1);
+        if (dropped) PlayerPrefs.SetInt(CHESTS_KEY, Chests + 1);
         PlayerPrefs.Save();
     }
 
@@ -126,9 +152,32 @@ public static class MenuPlayerProgress
         PlayerPrefs.Save();
     }
 
+    public static void RefillLives()
+    {
+        PlayerPrefs.SetInt(LIVES_KEY, MaxLives);
+        PlayerPrefs.Save();
+    }
+
     private static void SpendCoins(int amount)
     {
         PlayerPrefs.SetInt(CoinsKey, Coins - amount);
+    }
+
+    private static void Keep(ChestReward reward)
+    {
+        switch (reward.Kind)
+        {
+            case ChestRewardKind.PowerUp:
+                AddPowerUp(reward.PowerUp, reward.Amount);
+                break;
+            case ChestRewardKind.Heart:
+                PlayerPrefs.SetInt(LIVES_KEY, Mathf.Min(MaxLives, Lives + reward.Amount));
+                break;
+            default:
+                PlayerPrefs.SetInt(OwnedSkinKey(reward.SkinId), 1);
+                PlayerPrefs.SetInt(NEW_SKIN_KEY, 1);
+                break;
+        }
     }
 
     private static void AddPowerUp(MenuPowerUpId id, int amount)

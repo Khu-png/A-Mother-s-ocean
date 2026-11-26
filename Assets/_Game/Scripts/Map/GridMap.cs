@@ -24,6 +24,7 @@ public partial class GridMap : MonoBehaviour
     [Header("Visual")]
     [SerializeField] private Sprite targetSprite;
     [SerializeField] private EffectSprites effectSprites = new EffectSprites();
+    [SerializeField] private DebrisSprites debrisSprites = new DebrisSprites();
     [SerializeField] private MapPrefabSet prefabs = new MapPrefabSet();
 
     [Header("References")]

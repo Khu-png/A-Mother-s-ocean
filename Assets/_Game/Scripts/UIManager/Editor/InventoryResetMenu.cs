@@ -5,7 +5,7 @@ using UnityEditor;
 // Coins, hearts and level progress are left untouched.
 public static class InventoryResetMenu
 {
-    private const string CATALOG_PATH = "Assets/_Game/Data/MenuCatalog.asset";
+    private const string CATALOG_PATH = "Assets/_Game/ScriptableObject/Data/MenuCatalog.asset";
 
     [MenuItem("Tools/A Mother's Ocean/Cheats/Reset Skins And Power-Ups")]
     private static void ResetInventory()

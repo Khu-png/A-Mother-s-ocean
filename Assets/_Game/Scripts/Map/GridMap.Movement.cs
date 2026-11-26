@@ -14,7 +14,7 @@ public partial class GridMap
     {
         if (tutorialInputLocked)
         {
-            ReadTutorialTap();
+            ReadTutorialAdvance();
             return;
         }
         // Moves are accepted while the mother or pipes are still animating:

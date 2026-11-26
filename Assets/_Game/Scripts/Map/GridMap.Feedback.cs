@@ -3,6 +3,7 @@ using UnityEngine;
 
 public partial class GridMap
 {
+    private const int ROCK_DEBRIS_CAPACITY = 80;
     private const int BUBBLE_CAPACITY = 104;
     private static readonly Vector2Int[] MOVE_DIRECTIONS =
     {
@@ -24,6 +25,7 @@ public partial class GridMap
     private void BuildFeedback()
     {
         bubbles = new BubbleBurst(runtimeRoot, cellSize, BUBBLE_CAPACITY, effectSprites);
+        rockDebris = new RockDebris(runtimeRoot, cellSize, ROCK_DEBRIS_CAPACITY, debrisSprites);
         iceShards = new IceShardBurst(runtimeRoot, cellSize, ICE_SHARD_CAPACITY,
             prefabs.IceCoverPrefab.ShardSprites);
         targetArrivedHandler = HandleTargetArrived;

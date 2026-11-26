@@ -14,6 +14,9 @@ public static class GameConstants
     public const string ICE_CRACK_SOUND = "IceCrack";
     public const string ICE_BREAK_SOUND = "IceBreak";
     public const string ICE_BLOCKED_SOUND = "IceBlocked";
+    public const string ROCK_BREAK_SOUND = "RockBreak";
+    public const string CHEST_OPEN_SOUND = "ChestOpen";
+    public const string REWARD_POP_SOUND = "RewardPop";
     public const string OPEN_ANIMATION = "Open";
     public const string CLOSE_ANIMATION = "Close";
 }

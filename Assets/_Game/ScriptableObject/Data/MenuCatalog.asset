@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: MenuCatalog
   m_EditorClassIdentifier: Assembly-CSharp::MenuCatalog
   purchasesEnabled: 1
-  giftRewardsEnabled: 0
+  giftRewardsEnabled: 1
   skins:
   - id: classic
     displayName: Classic
@@ -49,14 +49,30 @@ MonoBehaviour:
   - id: 3
     amount: 1
     price: 150
+    icon: {fileID: 21300000, guid: 42bfdc24d3828e448b0df53e0c210de1, type: 3}
   - id: 4
     amount: 1
     price: 200
+    icon: {fileID: 21300000, guid: e8044c072f74435bb96dcb8713040f5b, type: 3}
   heartPrice: 250
-  giftRewards:
-  - id: 0
-    amount: 1
-  - id: 1
-    amount: 1
-  - id: 2
-    amount: 1
+  heartIcon: {fileID: 21300000, guid: 78421768b8844e52a906ac12effd71d4, type: 3}
+  chestLoot:
+    entries:
+    - kind: 0
+      powerUp: 4
+      weight: 3
+      minAmount: 1
+      maxAmount: 3
+    - kind: 0
+      powerUp: 3
+      weight: 3
+      minAmount: 1
+      maxAmount: 3
+    - kind: 1
+      powerUp: 4
+      weight: 2
+      minAmount: 1
+      maxAmount: 3
+    minRewards: 1
+    maxRewards: 3
+    skinChance: 0.03

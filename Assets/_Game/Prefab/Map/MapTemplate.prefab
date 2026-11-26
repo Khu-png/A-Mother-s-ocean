@@ -65,6 +65,15 @@ MonoBehaviour:
     - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c006, type: 3}
     - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c007, type: 3}
     - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5c008, type: 3}
+  debrisSprites:
+    chunks:
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5f001, type: 3}
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5f002, type: 3}
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5f003, type: 3}
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5f004, type: 3}
+    dust:
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5f005, type: 3}
+    - {fileID: 21300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5f006, type: 3}
   prefabs:
     emptyTilePrefab: {fileID: 8112343277646653411, guid: 7d8f577aa46972b45b9e4d48a0eeb25a, type: 3}
     blockTilePrefab: {fileID: 2174455337430982041, guid: fd5fa719fb9c84644bd7eb2ca820d3d7, type: 3}

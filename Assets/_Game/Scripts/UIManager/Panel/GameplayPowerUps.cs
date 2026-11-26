@@ -218,7 +218,8 @@ public sealed class GameplayPowerUps : MonoBehaviour
     {
         if (CanUse(id)) return false;
         Gameplay gameplay = UIManager.Ins.GetUI<Gameplay>();
-        if (!gameplay.TryOfferPowerUp(id, RefreshButtons)) ShowNotice(button, emptyMessage);
+        Sprite icon = id == MenuPowerUpId.Hammer ? hammerIconImage.sprite : freezeIconImage.sprite;
+        if (!gameplay.TryOfferPowerUp(id, icon, RefreshButtons)) ShowNotice(button, emptyMessage);
         return true;
     }
 

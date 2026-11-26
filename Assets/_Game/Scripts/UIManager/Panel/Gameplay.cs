@@ -14,6 +14,7 @@ public class Gameplay : UICanvas
     [SerializeField] private GameObject[] winHiddenElements;
     [SerializeField] private GameplayLifeWarning lifeWarning;
     [SerializeField] private GameplayTimeWarning timeWarning;
+    [SerializeField] private LevelIntroBanner introBanner;
     [Header("Target Counter")]
     [SerializeField] private RectTransform targetCounterTransform;
     [SerializeField] private TextMeshProUGUI targetCounterText;
@@ -84,6 +85,7 @@ public class Gameplay : UICanvas
     {
         foreach (GameObject element in winHiddenElements) element.SetActive(false);
         tutorialController.Hide();
+        introBanner.Hide();
         timeWarning.Hide();
     }
 
@@ -91,10 +93,25 @@ public class Gameplay : UICanvas
     {
         if (levelText != null)
             levelText.text = $"Level {levelManager.CurrentLevelNumber:00}";
-        tutorialController.Refresh();
+        StartLevelIntro();
         displayedCollected = levelManager.CollectedTargetCount;
         RefreshTargetCounter(levelManager.CollectedTargetCount, levelManager.TotalTargetCount);
         RefreshTimer(levelManager.RemainingTime);
+    }
+
+    // Hard levels announce themselves first; the tutorial pages follow the banner.
+    private void StartLevelIntro()
+    {
+        LevelDifficulty difficulty = levelManager.CurrentDifficulty;
+        if (difficulty == LevelDifficulty.Easy || levelManager.HasPlayerMoved)
+        {
+            introBanner.Hide();
+            tutorialController.Refresh();
+            return;
+        }
+        tutorialController.Hide();
+        levelManager.CurrentLevel.SetTutorialLock(true);
+        introBanner.Play(difficulty, tutorialController.Refresh);
     }
 
     private void InitializeTargetCounter()
@@ -181,9 +198,9 @@ public class Gameplay : UICanvas
         lifeWarning.ShowRestart();
     }
 
-    public bool TryOfferPowerUp(MenuPowerUpId id, System.Action onPurchased)
+    public bool TryOfferPowerUp(MenuPowerUpId id, Sprite icon, System.Action onPurchased)
     {
-        if (!lifeWarning.TryShowPowerUpPurchase(id, onPurchased)) return false;
+        if (!lifeWarning.TryShowPowerUpPurchase(id, icon, onPurchased)) return false;
         GameManager.ChangeState(GameState.Pause);
         tutorialController.Hide();
         return true;

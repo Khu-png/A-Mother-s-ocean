@@ -29,6 +29,14 @@ public class GridInputReader
         return swipe;
     }
 
+    // A tap or a swipe (or an arrow key) turns a tutorial page. The tap is read first: a swipe
+    // starts as a press too, and releasing it must not count as a tap.
+    public bool TryReadAdvance(bool canAdvance)
+    {
+        if (TryReadTap(canAdvance, out Vector2 _)) return true;
+        return ReadDirection(canAdvance) != Vector2Int.zero;
+    }
+
     public void Reset()
     {
         trackingSwipe = false;

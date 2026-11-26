@@ -38,7 +38,11 @@ MonoBehaviour:
   tiers:
   - difficulty: 0
     coinReward: 20
+    chestChance: 1
   - difficulty: 1
     coinReward: 50
+    chestChance: 0.2
   - difficulty: 2
     coinReward: 100
+    chestChance: 0.3
+  chestGuaranteeAfter: 8
