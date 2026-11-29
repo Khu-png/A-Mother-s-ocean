@@ -25,6 +25,7 @@ public static class MapAiAnalyzer
         MapAiBranchAnalyzer.FindBranches(map, result);
         MapAiPathSearch.Enumerate(map, budget, result);
         FindCompletionPath(result);
+        MapAiMechanicMetrics.Measure(map, result);
         result.SuggestedSeconds = SuggestedTime(result, difficulty);
         return result;
     }

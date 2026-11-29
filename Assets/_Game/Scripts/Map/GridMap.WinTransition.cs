@@ -84,6 +84,7 @@ public partial class GridMap
         startPoint.ApplyWinFade(progress);
         finishPoint.ApplyWinFade(progress);
         pathTrail.ApplyWinFade(progress);
+        pathWake.SetOpacity(1f - progress);
         foreach (MapTile tile in tiles.Values) tile.ApplyWinDetailFade(progress);
         foreach (ConveyorTile conveyor in conveyors.Values) conveyor.ApplyFade(progress);
         FadeTunnels(progress);

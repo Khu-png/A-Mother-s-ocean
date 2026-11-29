@@ -16,6 +16,8 @@ public static class MapAiTunnelPlacer
         {
             List<Vector2Int> options = Stretches(cells, path, current, locks, used);
             if (options.Count == 0) return false;
+            // Short jumps first, so the route keeps room for the other pairs.
+            if (count > 1) KeepShortest(options);
             Vector2Int pick = options[random.Next(options.Count)];
             Vector2Int entrance = path[pick.x];
             Vector2Int exit = path[pick.y];
@@ -24,6 +26,13 @@ public static class MapAiTunnelPlacer
             for (int index = pick.x; index <= pick.y; index++) used[index] = true;
         }
         return true;
+    }
+
+    private static void KeepShortest(List<Vector2Int> options)
+    {
+        int shortest = int.MaxValue;
+        foreach (Vector2Int option in options) shortest = Mathf.Min(shortest, option.y - option.x);
+        options.RemoveAll(option => option.y - option.x > shortest);
     }
 
     // x = route index of the entrance, y = route index of the exit.
@@ -46,7 +55,10 @@ public static class MapAiTunnelPlacer
 
     private static bool CanHold(char[,] cells, Vector2Int cell, MapAiMapData current, bool[] locks)
     {
-        return cells[cell.x, cell.y] == '.' && !MapAiTopologyGenerator.IsLocked(cell, locks, current);
+        // A cave may take over a pipe on the route: crowded maps have too few empty cells.
+        char code = cells[cell.x, cell.y];
+        return (code == '.' || MapCode.IsOneWay(code))
+            && !MapAiTopologyGenerator.IsLocked(cell, locks, current);
     }
 
     // What the tunnel jumps over must not be something the route needs to touch.

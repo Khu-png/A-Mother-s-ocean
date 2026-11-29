@@ -9,13 +9,16 @@ public static class VibrationSettings
     {
         PlayerPrefs.SetInt(EnabledKey, IsEnabled ? 0 : 1);
         PlayerPrefs.Save();
-        Vibrate();
+        Vibrate(HapticStrength.Medium);
     }
 
-    public static void Vibrate()
+    public static void Vibrate(HapticStrength strength = HapticStrength.Light)
     {
-#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
-        if (IsEnabled) Handheld.Vibrate();
+        if (!IsEnabled) return;
+#if UNITY_ANDROID && !UNITY_EDITOR
+        AndroidHaptics.Play(strength);
+#elif UNITY_IOS && !UNITY_EDITOR
+        Handheld.Vibrate();
 #endif
     }
 }

@@ -114,25 +114,7 @@ public sealed class MapAiControlPanel
         int maximumTargets = Mathf.Max(0, settings.Columns * settings.Rows - 2);
         settings.TargetCount = EditorGUILayout.IntSlider(
             "Số cá con", settings.TargetCount, 0, maximumTargets);
-        settings.TunnelCount = EditorGUILayout.IntSlider("Số đường hầm", settings.TunnelCount, 0, 4);
-        settings.HasRocks = EditorGUILayout.ToggleLeft("Có ô đá", settings.HasRocks);
-        if (settings.HasRocks) settings.RockRatio = RatioField("Tỷ lệ đá", settings.RockRatio, 0.75f);
-        settings.HasOneWay = EditorGUILayout.ToggleLeft("Có ô một chiều", settings.HasOneWay);
-        if (settings.HasOneWay)
-        {
-            settings.StraightOneWayRatio = RatioField("Tỷ lệ ống thẳng", settings.StraightOneWayRatio, 0.5f);
-            settings.CornerOneWayRatio = RatioField("Tỷ lệ ống góc", settings.CornerOneWayRatio, 0.5f);
-        }
-        settings.HasRotate = EditorGUILayout.ToggleLeft("Có ô đổi chiều", settings.HasRotate);
-        if (settings.HasRotate) settings.RotateRatio = RatioField("Tỷ lệ ô đổi chiều", settings.RotateRatio, 0.5f);
-    }
-
-    private static float RatioField(string label, float value, float maximum)
-    {
-        EditorGUI.indentLevel++;
-        float result = EditorGUILayout.Slider(label, value, 0f, maximum);
-        EditorGUI.indentLevel--;
-        return result;
+        MapAiFeaturePicker.Draw(settings);
     }
 
     private static void DrawPreviewNavigation(int previewIndex, int previewCount,

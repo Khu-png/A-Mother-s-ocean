@@ -29,11 +29,8 @@ public static class MapAiGenerator
                 settings.PuzzleFocus, out lastIssue)) continue;
             if (!MapAiTileDecorator.TryDecorate(cells, path, current, locks,
                 settings, random, out lastIssue)) continue;
-            if (!MapAiTunnelPlacer.Place(cells, path, current, locks, settings.TunnelCount, random))
-            {
-                lastIssue = "Không đặt đủ số đường hầm trên tuyến chính.";
-                continue;
-            }
+            if (!MapAiMechanicPlacer.Apply(cells, path, current, locks, settings,
+                random, out lastIssue)) continue;
 
             string[] candidateRows = MapAiTopologyGenerator.ToRows(cells);
             lastIssue = MapAiLayoutRules.HardIssue(candidateRows);
@@ -47,6 +44,8 @@ public static class MapAiGenerator
                     : "Map sinh ra không có tuyến hoàn thành hợp lệ.";
                 continue;
             }
+            lastIssue = MapAiMechanicPlacer.Rejection(settings, analysis);
+            if (lastIssue != string.Empty) continue;
             MapAiRotationMetrics rotation = MapAiRotationPuzzle.Measure(
                 candidateRows, settings.SearchBudget, settings.Difficulty, analysis);
             if (settings.HasRotate && !rotation.RequiresRotation)

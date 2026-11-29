@@ -70,6 +70,8 @@ public sealed class MenuSkinPage : MonoBehaviour
         int selectedCatalogIndex = OWNED_SKINS[selectedIndex];
         RebuildOwnedSkins();
         selectedIndex = OWNED_SKINS.IndexOf(selectedCatalogIndex);
+        // The shown skin can stop being owned (inventory reset): show the equipped one instead.
+        if (selectedIndex < 0) selectedIndex = OWNED_SKINS.IndexOf(EquippedSkinIndex());
         MenuSkinOffer selected = catalog.Skins[OWNED_SKINS[selectedIndex]];
         selectedPreview.sprite = selected.Portrait;
         selectedPreview.color = selected.Tint;

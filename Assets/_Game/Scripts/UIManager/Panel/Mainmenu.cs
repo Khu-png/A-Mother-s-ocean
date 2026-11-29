@@ -28,7 +28,10 @@ public sealed class Mainmenu : UICanvas
     [SerializeField] private VideoPlayer backgroundVideo;
     [SerializeField] private RawImage videoImage;
     [SerializeField] private Texture backgroundFallback;
+    private const float HEART_REFRESH_SECONDS = 0.5f;
     private bool initialized;
+    private float nextHeartRefresh;
+    private int shownLives;
 
     public VideoPlayer BackgroundVideo => backgroundMode == BackgroundMode.Video
         ? backgroundVideo
@@ -44,6 +47,15 @@ public sealed class Mainmenu : UICanvas
     void OnEnable()
     {
         if (!initialized) Initialize();
+    }
+
+    // Hearts refill over time, so the bar and its countdown are kept current.
+    void Update()
+    {
+        if (Time.unscaledTime < nextHeartRefresh) return;
+        int before = shownLives;
+        RefreshHearts();
+        if (shownLives != before) shopPage.Refresh();
     }
 
     void OnDestroy()
@@ -64,6 +76,12 @@ public sealed class Mainmenu : UICanvas
     public void RefreshCoins()
     {
         coinAmountText.text = MenuPlayerProgress.Coins.ToString();
+    }
+
+    // Shows a wallet value while collected coins are still on their way.
+    public void ShowCoins(int amount)
+    {
+        coinAmountText.text = amount.ToString();
     }
 
     public void OnClickPlay()
@@ -101,7 +119,7 @@ public sealed class Mainmenu : UICanvas
         initialized = true;
         MenuPlayerProgress.Initialize(catalog.DefaultSkinId);
         navigation.Initialize();
-        giftPage.Initialize(catalog);
+        giftPage.Initialize(catalog, RefreshAfterChest);
         shopPage.Initialize(catalog, RefreshAfterPurchase);
         skinPage.Initialize(catalog);
         playButton.onClick.AddListener(OnClickPlay);
@@ -110,12 +128,21 @@ public sealed class Mainmenu : UICanvas
     private void Refresh()
     {
         currentLevelText.text = $"LEVEL\n{LevelManager.SavedLevelNumber}";
-        energyAmountText.text = MenuPlayerProgress.Lives.ToString();
+        RefreshHearts();
         RefreshCoins();
         giftPage.Refresh();
         shopPage.Refresh();
         skinPage.Refresh();
         newSkinBadge.Refresh();
+    }
+
+    private void RefreshHearts()
+    {
+        nextHeartRefresh = Time.unscaledTime + HEART_REFRESH_SECONDS;
+        shownLives = MenuPlayerProgress.Lives;
+        energyAmountText.text = shownLives >= MenuPlayerProgress.MaxLives
+            ? $"{shownLives} FULL"
+            : $"{shownLives}  <size=70%>{HeartRegen.Countdown}</size>";
     }
 
     private void SelectTab(MenuTabId tab)
@@ -124,10 +151,19 @@ public sealed class Mainmenu : UICanvas
         navigation.Select(tab);
     }
 
+    // A chest can give hearts, power-ups or a new skin.
+    private void RefreshAfterChest()
+    {
+        RefreshHearts();
+        shopPage.Refresh();
+        skinPage.Refresh();
+        newSkinBadge.Refresh();
+    }
+
     private void RefreshAfterPurchase()
     {
         RefreshCoins();
-        energyAmountText.text = MenuPlayerProgress.Lives.ToString();
+        RefreshHearts();
         skinPage.Refresh();
     }
 }

@@ -44,6 +44,7 @@ public partial class GridMap
         startPoint = null;
         finishPoint = null;
         pathTrail = null;
+        pathWake.Unbind();
         bubbles = null;
         iceShards = null;
         rockDebris = null;
@@ -61,6 +62,8 @@ public partial class GridMap
         runtimeRoot.SetParent(transform, false);
         PrepareSafeArenaLayout();
         pathTrail = new PathTrail(runtimeRoot, cellSize, pathColor, width * height);
+        pathWake.Bind(runtimeRoot, cellSize, currentRoute, CellToLocalPosition,
+            effectSprites.Bubble);
         BuildFeedback();
         BuildMapTiles();
         BuildPlayer();

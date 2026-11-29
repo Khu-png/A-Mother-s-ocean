@@ -43,7 +43,8 @@ public sealed class ChestLootEntry
 }
 
 // What a gift chest can hold. A skin is rare and never one the player already has; otherwise
-// the chest gives a few different power-ups or hearts, never more hearts than there is room for.
+// the chest gives at least one power-up, perhaps with more power-ups or hearts. Full hearts
+// get no more, and never more than there is room for.
 [Serializable]
 public sealed class ChestLootTable
 {
@@ -63,7 +64,9 @@ public sealed class ChestLootTable
         int count = UnityEngine.Random.Range(minRewards, maxRewards + 1);
         for (int i = 0; i < count; i++)
         {
-            ChestLootEntry entry = PickWeighted(pool, heartRoom > 0);
+            // The first pick is always a power-up, so no chest is ever empty. Hearts only
+            // join the later picks, and only while there is room for them.
+            ChestLootEntry entry = PickWeighted(pool, i > 0 && heartRoom > 0);
             if (entry == null) break;
             pool.Remove(entry);
             int amount = UnityEngine.Random.Range(entry.MinAmount, entry.MaxAmount + 1);

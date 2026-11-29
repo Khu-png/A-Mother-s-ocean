@@ -104,7 +104,7 @@ public sealed class GameplayFeedback
     public void PlayFinishOpened()
     {
         SoundManager.Ins.PlaySound(GameConstants.COLLECT_SOUND, finishOpenPitch, 1f);
-        Vibrate();
+        Vibrate(HapticStrength.Medium);
     }
 
     public void ResetCombo() => stepCombo = 0;
@@ -120,11 +120,12 @@ public sealed class GameplayFeedback
         return true;
     }
 
-    // Handheld.Vibrate is a long buzz, so repeated triggers are rate-limited.
-    public void Vibrate()
+    // Repeated triggers are rate-limited; a heavy one (winning) always gets through.
+    public void Vibrate(HapticStrength strength = HapticStrength.Light)
     {
-        if (Time.unscaledTime - lastVibrationTime < vibrationCooldown) return;
+        bool tooSoon = Time.unscaledTime - lastVibrationTime < vibrationCooldown;
+        if (tooSoon && strength != HapticStrength.Heavy) return;
         lastVibrationTime = Time.unscaledTime;
-        VibrationSettings.Vibrate();
+        VibrationSettings.Vibrate(strength);
     }
 }

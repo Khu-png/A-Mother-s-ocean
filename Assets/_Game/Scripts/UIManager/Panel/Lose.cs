@@ -8,13 +8,32 @@ public class Lose : UICanvas
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text replayLabel;
     [SerializeField] private MenuCatalog catalog;
+    [SerializeField] private LoseMotion motion;
+    private const float REFRESH_SECONDS = 0.5f;
+    private float nextRefresh;
 
     public override void Open()
     {
         base.Open();
         replayButton.interactable = true;
+        RefreshLabels();
+        motion.Play();
+        SoundManager.Ins.PlaySound(GameConstants.LOSE_SOUND);
+        VibrationSettings.Vibrate(HapticStrength.Heavy);
+    }
+
+    // With no hearts the next one is counted down, and the screen changes when it arrives.
+    void Update()
+    {
+        if (Time.unscaledTime >= nextRefresh) RefreshLabels();
+    }
+
+    private void RefreshLabels()
+    {
+        nextRefresh = Time.unscaledTime + REFRESH_SECONDS;
         bool hasLife = MenuPlayerProgress.Lives > 0;
-        titleText.text = hasLife ? "OUT OF TIME" : "NO HEARTS LEFT";
+        titleText.text = hasLife ? "OUT OF TIME"
+            : $"NO HEARTS LEFT\n<size=50%>NEXT HEART {HeartRegen.Countdown}</size>";
         replayLabel.text = hasLife ? "REPLAY  -1"
             : CanBuyHeart ? $"BUY HEART  {catalog.HeartPrice}" : "MAIN MENU";
     }

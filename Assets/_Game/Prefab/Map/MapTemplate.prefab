@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2683196228481709051}
   - component: {fileID: 4108684998764424357}
+  - component: {fileID: 7700100000000000001}
   m_Layer: 0
   m_Name: MapTemplate
   m_TagString: Untagged
@@ -48,7 +49,8 @@ MonoBehaviour:
   lineWidth: 0.06
   gridMaterial: {fileID: 2100000, guid: 2b744a2781694e6b9b1273b8f84a60e8, type: 2}
   gridColor: {r: 0.15, g: 0.55, b: 0.7, a: 0.7}
-  pathColor: {r: 0.12, g: 0.8, b: 0.95, a: 0.28}
+  pathColor: {r: 0.12, g: 0.8, b: 0.95, a: 0.14}
+  pathWake: {fileID: 7700100000000000001}
   levelData: {fileID: 0}
   mapRows:
   - F-T-B.
@@ -89,3 +91,30 @@ MonoBehaviour:
     tunnelOutPrefab: {fileID: 4892899175917228608, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ce5e00a, type: 3}
   playerPrefab: {fileID: 1973450904327317224, guid: 2aad5cb193ee49e9ab52c72fbf340fa2, type: 3}
   cameraController: {fileID: 0}
+--- !u!114 &7700100000000000001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4819656965780968453}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ceb5a01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  lineMaterial: {fileID: 2100000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ceb5b02, type: 2}
+  lineColor: {r: 0.7, g: 0.96, b: 1, a: 0.34}
+  lineWidth: 0.34
+  cornerRadius: 0.45
+  bubbleColor: {r: 0.85, g: 0.98, b: 1, a: 0.75}
+  spacing: 0.17
+  smallestSize: 0.06
+  largestSize: 0.19
+  scatter: 0.15
+  sway: 0.04
+  driftCellsPerSecond: 0.28
+  tailStrength: 0.45
+  followSeconds: 0.14
+  settleSeconds: 0.7
+  formingCells: 1.1

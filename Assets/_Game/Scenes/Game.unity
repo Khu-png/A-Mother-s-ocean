@@ -908,6 +908,8 @@ MonoBehaviour:
     clip: {fileID: 8300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ceb4d01, type: 3}
   - id: RewardPop
     clip: {fileID: 8300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ceb4d02, type: 3}
+  - id: Lose
+    clip: {fileID: 8300000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ceb4e04, type: 3}
 --- !u!82 &879553658
 AudioSource:
   m_ObjectHideFlags: 0

@@ -8,7 +8,8 @@ public partial class GridMap : MonoBehaviour
     [SerializeField] private float lineWidth = 0.06f;
     [SerializeField] private Color gridColor = new Color(0.15f, 0.55f, 0.7f, 0.7f);
     [SerializeField] private Material gridMaterial;
-    [SerializeField] private Color pathColor = new Color(0.12f, 0.8f, 0.95f, 0.28f);
+    [SerializeField] private Color pathColor = new Color(0.12f, 0.8f, 0.95f, 0.14f);
+    [SerializeField] private PathWake pathWake;
 
     [Header("Layout")]
     [SerializeField] private LevelData levelData;
@@ -72,6 +73,7 @@ public partial class GridMap : MonoBehaviour
         StopConveyorSlide();
         player.SetRootScale(1f);
         pathTrail.Clear();
+        pathWake.SetOpacity(1f);
         ResetTargets();
         ResetOneWayPaths();
         playerCell = startCell;

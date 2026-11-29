@@ -85,7 +85,7 @@ Ngõ cụt sâu nhất dài 13 bước (hơn lời giải 12 bước), 35 ngõ c
 
 ## 5. Thang điểm độ khó
 
-Điểm là tổng 5 phần (mỗi phần có trần, tổng có thể vượt 100):
+Điểm là tổng 8 phần (mỗi phần có trần, tổng có thể vượt 100):
 
 | Phần | Cách tính | Tối đa |
 |---|---|---|
@@ -94,6 +94,9 @@ Ngõ cụt sâu nhất dài 13 bước (hơn lời giải 12 bước), 35 ngõ c
 | Ít lời giải | 1 lời giải: 15, 2: 12, 3: 9, 4 đến 5: 6, 6 đến 10: 3, hơn 10: 0 | 15 |
 | Ô đổi chiều bắt buộc | 5 điểm cho mỗi ô `O` mà lời giải ngắn nhất phải giẫm | 25 |
 | Độ dài tuyến | 1/3 điểm cho mỗi bước của lời giải ngắn nhất | 15 |
+| Cá đóng băng | Mỗi cá băng thật sự chặn đường: 4 điểm, cộng 2 điểm cho mỗi cá phải cứu thêm sau cá đầu tiên | 15 |
+| Hang phải dùng | 4 điểm cho mỗi cặp hang mà lời giải ngắn nhất đi qua | 12 |
+| Dòng chảy | 2 điểm cho mỗi đoạn trôi trên lời giải ngắn nhất | 10 |
 
 **Mốc:** Dễ dưới 50, Khó từ 50 đến 74, Siêu khó từ 75.
 
@@ -212,8 +215,10 @@ trước khi đổi trọng số tự động.
   cell cannot be entered (the solver treats it as a wall). Undoing the route past the
   rescued babies freezes it again.
 - `MapAiMapData.IsFrozenAt` carries the rule; `MapAiPathSearch` applies it in the move
-  filter and in the decision-point count. The generator does not place ice yet - paint it
-  by hand with the "Cá con băng" brush (counter slider 1-9) and press analyze.
+  filter and in the decision-point count. Paint it by hand with the "Cá con băng" brush
+  (counter slider 1-9), or tick "Có cá con đóng băng" to let the generator freeze one baby
+  (two with 4 or more targets). Ice only scores, and a generated map is only kept, when the
+  search actually ran into a sealed baby.
 - Level 1 style check: `S.T.1F` is solvable (one solution); `S1.T.F` is not.
 
 ## Current tiles (v > ^ <)
@@ -227,7 +232,8 @@ trước khi đổi trọng số tự động.
   against a current. Rotator tiles do not turn currents. Backing up never triggers the slide.
 - The solver needs no special case: `MapAiMovementGraph.CanMove` applies the entry and exit
   rules, which leaves a current tile only one possible move, exactly like the forced slide.
-- The generator does not place currents yet; paint them by hand with the "Dòng chảy" brushes.
+- Generator: "Có dòng chảy" with an arrow count (1-8) turns empty route cells into currents
+  pointing along the route (`MapAiMechanicPlacer`); or paint them with the "Dòng chảy" brushes.
 
 ## Tunnels (a b c d / w x y z)
 
@@ -240,6 +246,14 @@ trước khi đổi trọng số tự động.
   after coming out, pressing the way opposite to how the entrance was entered does the same.
 - Solver: `MapAiPathSearch` lands the path on the exit and marks both cells visited; a decision
   point is not counted on an entrance. `MapAiAnalyzer` reports a pair that lacks one end.
-- Generator: the "Số đường hầm" slider (0-4) makes `MapAiTunnelPlacer` turn stretches of the main
-  route into tunnels (at least two cells skipped, nothing the route needs inside). Several pairs
-  often do not fit on a 6x5 board, so generation succeeds less often as the count grows.
+- Generator: tick "Có hang đá" and pick 1-3 pairs. `MapAiTunnelPlacer` turns stretches of the
+  main route into tunnels (at least two cells skipped, nothing the route needs inside; a cave
+  may replace a route pipe). Use 6x7 or larger for 2-3 pairs: on 6x5 two pairs often fail
+  and three never fit. Maps whose shortest solution uses no cave are rejected.
+
+## Feature limit in the generator
+
+- A generated map uses at most three kinds of feature tiles: one-way pipes, rotators, ice,
+  caves and currents. Rocks do not count. Once three are ticked `MapAiFeaturePicker` hides
+  the others. Hand painting is not limited.
+

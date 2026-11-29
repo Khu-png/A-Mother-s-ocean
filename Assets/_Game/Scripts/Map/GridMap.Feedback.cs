@@ -165,7 +165,7 @@ public partial class GridMap
             feedback.WinBubbleSpread, feedback.BubbleSize, feedback.BubbleColor);
         finishPoint.PlayPulse(feedback.PulseDuration, feedback.FinishOpenPulse);
         cameraController.PlayImpactImpulse(feedback.ImpactDuration, feedback.ImpactStrength);
-        feedback.Vibrate();
+        feedback.Vibrate(HapticStrength.Heavy);
         hitStopRestoreTimeScale = Time.timeScale;
         isHitStopping = true;
         Time.timeScale = 0f;

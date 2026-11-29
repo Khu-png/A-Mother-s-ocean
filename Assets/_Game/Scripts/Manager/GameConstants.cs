@@ -17,6 +17,7 @@ public static class GameConstants
     public const string ROCK_BREAK_SOUND = "RockBreak";
     public const string CHEST_OPEN_SOUND = "ChestOpen";
     public const string REWARD_POP_SOUND = "RewardPop";
+    public const string LOSE_SOUND = "Lose";
     public const string OPEN_ANIMATION = "Open";
     public const string CLOSE_ANIMATION = "Close";
 }

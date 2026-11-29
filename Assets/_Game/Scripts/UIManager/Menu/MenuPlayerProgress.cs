@@ -11,15 +11,31 @@ public static class MenuPlayerProgress
     private const string OWNED_SKIN_PREFIX = "OwnedSkin_";
     private const string POWER_UP_PREFIX = "PowerUp_";
     private const string CLAIMED_CHEST_PREFIX = "ClaimedGiftLevel_";
-    private const string LIVES_KEY = "Lives";
     private const string CHEST_MISSES_KEY = "ChestMissStreak";
     private const string NEW_SKIN_KEY = "HasNewSkin";
+    private const string COMPLETED_KEY = "CompletedLevels";
 
     public static int Coins => Mathf.Max(0, PlayerPrefs.GetInt(CoinsKey, 0));
     public static int Chests => Mathf.Max(0, PlayerPrefs.GetInt(CHESTS_KEY, 0));
     public static string EquippedSkin => PlayerPrefs.GetString(EQUIPPED_SKIN_KEY);
-    public static int Lives => Mathf.Clamp(PlayerPrefs.GetInt(LIVES_KEY, MaxLives), 0, MaxLives);
+    public static int Lives => HeartRegen.Lives;
     public static bool HasNewSkin => PlayerPrefs.GetInt(NEW_SKIN_KEY, 0) == 1;
+
+    // The highest level beaten. Older saves only know the level they are on, one past it.
+    public static int CompletedLevels => Mathf.Max(PlayerPrefs.GetInt(COMPLETED_KEY, 0),
+        LevelManager.SavedLevelNumber - 1);
+
+    public static void RecordCompletedLevel(int levelNumber)
+    {
+        if (levelNumber <= PlayerPrefs.GetInt(COMPLETED_KEY, 0)) return;
+        PlayerPrefs.SetInt(COMPLETED_KEY, levelNumber);
+        PlayerPrefs.Save();
+    }
+
+    public static void ForgetCompletedLevels()
+    {
+        PlayerPrefs.DeleteKey(COMPLETED_KEY);
+    }
 
     public static void Initialize(string defaultSkinId)
     {
@@ -27,7 +43,6 @@ public static class MenuPlayerProgress
             PlayerPrefs.SetInt(OwnedSkinKey(defaultSkinId), 1);
         if (!PlayerPrefs.HasKey(EQUIPPED_SKIN_KEY))
             PlayerPrefs.SetString(EQUIPPED_SKIN_KEY, defaultSkinId);
-        if (!PlayerPrefs.HasKey(LIVES_KEY)) PlayerPrefs.SetInt(LIVES_KEY, MaxLives);
         PlayerPrefs.Save();
     }
 
@@ -65,8 +80,7 @@ public static class MenuPlayerProgress
     {
         if (Lives >= MaxLives || Coins < price) return false;
         SpendCoins(price);
-        PlayerPrefs.SetInt(LIVES_KEY, Lives + 1);
-        PlayerPrefs.Save();
+        HeartRegen.Set(Lives + 1);
         return true;
     }
 
@@ -141,8 +155,7 @@ public static class MenuPlayerProgress
     public static bool TrySpendLife()
     {
         if (Lives == 0) return false;
-        PlayerPrefs.SetInt(LIVES_KEY, Lives - 1);
-        PlayerPrefs.Save();
+        HeartRegen.Set(Lives - 1);
         return true;
     }
 
@@ -154,8 +167,7 @@ public static class MenuPlayerProgress
 
     public static void RefillLives()
     {
-        PlayerPrefs.SetInt(LIVES_KEY, MaxLives);
-        PlayerPrefs.Save();
+        HeartRegen.Set(MaxLives);
     }
 
     private static void SpendCoins(int amount)
@@ -171,7 +183,7 @@ public static class MenuPlayerProgress
                 AddPowerUp(reward.PowerUp, reward.Amount);
                 break;
             case ChestRewardKind.Heart:
-                PlayerPrefs.SetInt(LIVES_KEY, Mathf.Min(MaxLives, Lives + reward.Amount));
+                HeartRegen.Set(Lives + reward.Amount);
                 break;
             default:
                 PlayerPrefs.SetInt(OwnedSkinKey(reward.SkinId), 1);

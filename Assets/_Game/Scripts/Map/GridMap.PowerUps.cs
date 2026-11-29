@@ -53,6 +53,7 @@ public partial class GridMap
     // The rock bursts: stone and silt fly and a shock ring runs.
     private void PlayRockBreak(Vector2Int cell)
     {
+        feedback.Vibrate(HapticStrength.Medium);
         Vector3 position = CellToLocalPosition(cell);
         rockDebris.Play(position);
         bubbles.PlayRing(position, 1.5f, new Color(1f, 1f, 1f, 0.7f));
@@ -63,16 +64,18 @@ public partial class GridMap
     {
         bool canSelect = GameManager.IsState(GameState.Gameplay)
             && player != null && !player.IsBusy && !AreTilesRotating();
-        if (!inputReader.TryReadTap(canSelect, out Vector2 screenPosition)) return;
+        if (!inputReader.TryReadRelease(canSelect, out Vector2 screenPosition, out bool onUI)) return;
+        // Only a rock takes the hammer; a tap anywhere else, buttons too, puts it away.
+        if (!onUI && TryGetBlockAt(screenPosition, out BlockTile target)) SelectHammerTarget(target);
+        else CancelHammerSelection();
+    }
+
+    private bool TryGetBlockAt(Vector2 screenPosition, out BlockTile block)
+    {
+        block = null;
         Vector3 world = cameraController.ScreenToWorld(screenPosition, runtimeRoot.position.z);
         Vector2 local = runtimeRoot.InverseTransformPoint(world);
-        if (!boardLayout.TryGetCell(local, out Vector2Int cell)) return;
-        if (!blocks.TryGetValue(cell, out BlockTile target))
-        {
-            PulseInvalidTargets();
-            return;
-        }
-        SelectHammerTarget(target);
+        return boardLayout.TryGetCell(local, out Vector2Int cell) && blocks.TryGetValue(cell, out block);
     }
 
     private void SelectHammerTarget(BlockTile target)
@@ -84,10 +87,5 @@ public partial class GridMap
         Action<BlockTile, Vector2> callback = hammerTargetCallback;
         hammerTargetCallback = null;
         callback(target, screenPosition);
-    }
-
-    private void PulseInvalidTargets()
-    {
-        foreach (BlockTile block in blocks.Values) block.PulseHighlight();
     }
 }

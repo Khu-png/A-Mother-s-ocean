@@ -48,7 +48,11 @@ public static class MapAiPathSearch
             if (!map.Contains(next) || visited[next.x, next.y]
                 || !MapAiMovementGraph.CanMove(map, current, next, rotationPhase)) continue;
             if (next == result.Finish && collectedTargets.Count < targetCount) continue;
-            if (map.IsFrozenAt(next, collectedTargets.Count)) continue;
+            if (map.IsFrozenAt(next, collectedTargets.Count))
+            {
+                result.IceThatBlocked.Add(next);
+                continue;
+            }
             if (map.IsTunnelBlocked(next, visited)) continue;
             hasAvailableMove = true;
             visited[next.x, next.y] = true;

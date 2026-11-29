@@ -1,9 +1,11 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// The chest and how many there are always show; with none, a message says how to get more.
 // Opening a chest rolls what is inside and keeps it at once, then ChestOpenEffect shows it.
 public sealed class MenuGiftPage : MonoBehaviour
 {
@@ -11,26 +13,30 @@ public sealed class MenuGiftPage : MonoBehaviour
     [SerializeField] private GameObject noRewardState;
     [SerializeField] private Button openButton;
     [SerializeField] private TMP_Text openButtonLabel;
+    [SerializeField] private TMP_Text chestCountLabel;
     [SerializeField] private ChestOpenEffect openEffect;
     private MenuCatalog catalog;
+    private Action rewardsShown;
 
-    public void Initialize(MenuCatalog menuCatalog)
+    // onRewardsShown lets the other pages catch up with what the chest gave.
+    public void Initialize(MenuCatalog menuCatalog, Action onRewardsShown)
     {
         catalog = menuCatalog;
+        rewardsShown = onRewardsShown;
         openButton.onClick.AddListener(OpenGift);
         Refresh();
     }
 
     public void Refresh()
     {
-        bool available = MenuPlayerProgress.Chests > 0;
+        int chests = MenuPlayerProgress.Chests;
+        bool available = chests > 0;
+        chestCountLabel.text = $"x{chests}";
         for (int i = 0; i < rewardStateElements.Length; i++)
             rewardStateElements[i].SetActive(available);
         noRewardState.SetActive(!available);
         openButton.interactable = available && catalog.GiftRewardsEnabled;
-        openButtonLabel.text = catalog.GiftRewardsEnabled
-            ? $"Open x{MenuPlayerProgress.Chests}"
-            : "Unavailable";
+        openButtonLabel.text = catalog.GiftRewardsEnabled ? "Open Chest" : "Unavailable";
     }
 
     void OnDestroy()
@@ -52,5 +58,6 @@ public sealed class MenuGiftPage : MonoBehaviour
         openEffect.Play(rewards, catalog);
         while (openEffect.IsPlaying) yield return null;
         Refresh();
+        rewardsShown();
     }
 }

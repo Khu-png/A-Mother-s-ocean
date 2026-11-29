@@ -9,6 +9,7 @@ public class GridInputReader
     private readonly List<RaycastResult> uiHits = new List<RaycastResult>();
     private Vector2 swipeStart;
     private bool trackingSwipe;
+    private bool pressSeen;
     private int touchId;
 
     public Vector2Int ReadDirection(bool canMove)
@@ -40,7 +41,30 @@ public class GridInputReader
     public void Reset()
     {
         trackingSwipe = false;
+        pressSeen = false;
         touchId = 0;
+    }
+
+    // A press that has just been let go, anywhere on the screen, buttons included. A press
+    // that began before the last Reset does not count.
+    public bool TryReadRelease(bool canRead, out Vector2 screenPosition, out bool onUI)
+    {
+        screenPosition = Vector2.zero;
+        onUI = false;
+        if (!canRead || !Application.isFocused)
+        {
+            Reset();
+            return false;
+        }
+
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return false;
+        if (pointer.press.wasPressedThisFrame) pressSeen = true;
+        if (!pressSeen || !pointer.press.wasReleasedThisFrame) return false;
+        pressSeen = false;
+        screenPosition = pointer.position.ReadValue();
+        onUI = IsOverUI(screenPosition);
+        return true;
     }
 
     public bool TryReadTap(bool canTap, out Vector2 screenPosition)

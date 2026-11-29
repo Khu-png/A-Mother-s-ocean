@@ -15,19 +15,16 @@ public sealed class GameplayLifeWarning : MonoBehaviour
     [SerializeField] private GameObject coinPanel;
     [SerializeField] private TMP_Text coinText;
     // The purchase dialog is laid out in the prefab, on stretched anchors; the code only fills
-    // in its words, its picture and its colours.
+    // in its words, its pictures and the look of the buy button.
     [Header("Purchase dialog")]
     [SerializeField] private TMP_Text purchaseTitle;
     [SerializeField] private TMP_Text purchaseDescription;
     [SerializeField] private Image purchaseIcon;
     [SerializeField] private TMP_Text purchaseAmount;
     [SerializeField] private TMP_Text purchasePrice;
-    [SerializeField] private Image buyBack;
     [SerializeField] private Image buyFace;
-    [SerializeField] private Color affordableBack = new Color(0.15f, 0.43f, 0.12f, 1f);
-    [SerializeField] private Color affordableFace = new Color(0.42f, 0.82f, 0.28f, 1f);
-    [SerializeField] private Color unaffordableBack = new Color(0.3f, 0.33f, 0.38f, 1f);
-    [SerializeField] private Color unaffordableFace = new Color(0.62f, 0.66f, 0.72f, 1f);
+    [SerializeField] private Sprite affordableSprite;
+    [SerializeField] private Sprite unaffordableSprite;
     private WarningAction pendingAction;
     private MenuPowerUpOffer pendingOffer;
     private Action powerUpPurchased;
@@ -55,12 +52,11 @@ public sealed class GameplayLifeWarning : MonoBehaviour
         powerUpPurchased = onPurchased;
         bool canAfford = MenuPlayerProgress.Coins >= pendingOffer.Price;
         purchaseTitle.text = id.ToString().ToUpperInvariant();
-        purchaseDescription.text = canAfford ? Description(id) : "<color=#E04848>NOT ENOUGH COINS</color>";
+        purchaseDescription.text = canAfford ? Description(id) : "<color=#FFC2B5>NOT ENOUGH COINS</color>";
         purchaseIcon.sprite = icon;
         purchaseAmount.text = $"x{pendingOffer.Amount}";
         purchasePrice.text = pendingOffer.Price.ToString();
-        buyBack.color = canAfford ? affordableBack : unaffordableBack;
-        buyFace.color = canAfford ? affordableFace : unaffordableFace;
+        buyFace.sprite = canAfford ? affordableSprite : unaffordableSprite;
         ShowPopup(true, true);
         return true;
     }

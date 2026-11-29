@@ -8,7 +8,6 @@ public sealed class GameplayPowerUps : MonoBehaviour
 {
     private const float FREEZE_DURATION = 30f;
     private const float HAMMER_DIM_ALPHA = 0.82f;
-    private const string EMPTY_COUNT_LABEL = "+";
     [SerializeField] private Button freezeButton;
     [SerializeField] private Button hammerButton;
     [SerializeField] private TMP_Text freezeCountText;
@@ -32,6 +31,7 @@ public sealed class GameplayPowerUps : MonoBehaviour
     private Coroutine hammerRoutine;
     private bool hammerSelecting;
     private bool freezeVisualActive;
+    private bool wasPlaying;
 
     void Awake()
     {
@@ -51,12 +51,22 @@ public sealed class GameplayPowerUps : MonoBehaviour
         feedbackGraphic.ResetFeedback();
         hammerImpactGraphic.ResetImpact();
         RestoreIcons();
+        wasPlaying = GameManager.IsState(GameState.Gameplay);
         RefreshButtons();
     }
 
     void Update()
     {
-        if (hammerSelecting && !GameManager.IsState(GameState.Gameplay)) CancelHammerSelection();
+        bool playing = GameManager.IsState(GameState.Gameplay);
+        // The board drops the selection when something else is tapped; pausing drops it too.
+        if (hammerSelecting && (!playing || !LevelManager.Ins.CurrentLevel.IsHammerSelecting))
+            CancelHammerSelection();
+        // Buttons switched off while paused come back with the game.
+        if (playing != wasPlaying)
+        {
+            wasPlaying = playing;
+            RefreshButtons();
+        }
         UpdateHammerSelectionDim();
     }
 
@@ -198,14 +208,8 @@ public sealed class GameplayPowerUps : MonoBehaviour
 
     private void RefreshCounts()
     {
-        freezeCountText.text = CountLabel(MenuPowerUpId.Freeze);
-        hammerCountText.text = CountLabel(MenuPowerUpId.Hammer);
-    }
-
-    private static string CountLabel(MenuPowerUpId id)
-    {
-        int count = MenuPlayerProgress.PowerUpCount(id);
-        return count > 0 ? count.ToString() : EMPTY_COUNT_LABEL;
+        freezeCountText.text = PowerUpCounts.Label(MenuPowerUpId.Freeze);
+        hammerCountText.text = PowerUpCounts.Label(MenuPowerUpId.Hammer);
     }
 
     private void ShowNotice(Button button, string message)
@@ -216,16 +220,11 @@ public sealed class GameplayPowerUps : MonoBehaviour
     // An empty power-up offers the shop's pack; the notice stays when the shop is closed.
     private bool OfferIfEmpty(MenuPowerUpId id, Button button, string emptyMessage)
     {
-        if (CanUse(id)) return false;
+        if (PowerUpCounts.CanUse(id)) return false;
         Gameplay gameplay = UIManager.Ins.GetUI<Gameplay>();
         Sprite icon = id == MenuPowerUpId.Hammer ? hammerIconImage.sprite : freezeIconImage.sprite;
         if (!gameplay.TryOfferPowerUp(id, icon, RefreshButtons)) ShowNotice(button, emptyMessage);
         return true;
-    }
-
-    private static bool CanUse(MenuPowerUpId id)
-    {
-        return MenuPlayerProgress.PowerUpCount(id) > 0;
     }
 
     private void RestoreIcons()

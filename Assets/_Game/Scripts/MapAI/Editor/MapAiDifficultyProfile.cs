@@ -7,6 +7,9 @@ using UnityEngine;
 //   dead ends per solution 1.6 points each (max 60), depth of the deepest trap relative to
 //   the solution 10 points per 1.0 (max 20), few solutions (max 15), rotators the solution
 //   must step on 5 points each (max 25), shortest route 1/3 point per step (max 15).
+// Mechanics, counted only when they shape the solution: ice 4 points per frozen baby plus 2
+//   per extra baby it waits for (max 15), caves 4 per pair used (max 12), current rides 2
+//   each (max 10).
 // Bands: Easy below 50, Hard 50 to 74, Super Hard from 75 (scores can still run past 100).
 // Super Hard has no hand-made example yet; it is the stretch beyond level 3.
 public struct MapAiDifficultyReport
@@ -16,6 +19,9 @@ public struct MapAiDifficultyReport
     public float TrapRatio;
     public float DeepTrapShare;
     public int RotatorsNeeded;
+    public float IcePoints;
+    public int TunnelsNeeded;
+    public int CurrentRuns;
 }
 
 public struct MapAiDifficultyScore
@@ -25,8 +31,11 @@ public struct MapAiDifficultyScore
     public float Uniqueness;
     public float Rotation;
     public float Length;
+    public float Ice;
+    public float Tunnels;
+    public float Currents;
 
-    public float Total => Traps + Depth + Uniqueness + Rotation + Length;
+    public float Total => Traps + Depth + Uniqueness + Rotation + Length + Ice + Tunnels + Currents;
 }
 
 public static class MapAiDifficultyProfile
@@ -40,6 +49,11 @@ public static class MapAiDifficultyProfile
     public const float UNIQUENESS_MAX = 15f;
     public const float ROTATION_MAX = 25f;
     public const float LENGTH_MAX = 15f;
+    public const float ICE_MAX = 15f;
+    public const float TUNNEL_MAX = 12f;
+    public const float CURRENT_MAX = 10f;
+    private const float POINTS_PER_TUNNEL = 4f;
+    private const float POINTS_PER_CURRENT_RUN = 2f;
     private const float POINTS_PER_TRAP = 1.6f;
     private const float POINTS_PER_DEPTH_UNIT = 10f;
     private const float POINTS_PER_ROTATOR = 5f;
@@ -52,7 +66,10 @@ public static class MapAiDifficultyProfile
         MapAiDifficultyReport report = new MapAiDifficultyReport
         {
             Solutions = analysis.SolutionCount,
-            RotatorsNeeded = analysis.RotatorsOnSolution
+            RotatorsNeeded = analysis.RotatorsOnSolution,
+            IcePoints = analysis.IcePoints,
+            TunnelsNeeded = analysis.TunnelsOnSolution,
+            CurrentRuns = analysis.CurrentRunsOnSolution
         };
         if (report.Solutions == 0) return report;
         report.ShortestSteps = int.MaxValue;
@@ -72,7 +89,10 @@ public static class MapAiDifficultyProfile
             Depth = Mathf.Min(DEPTH_MAX, report.DeepTrapShare * POINTS_PER_DEPTH_UNIT) * DepthWeight(report.Solutions),
             Uniqueness = UNIQUENESS_MAX * UniquenessShare(report.Solutions),
             Rotation = Mathf.Min(ROTATION_MAX, report.RotatorsNeeded * POINTS_PER_ROTATOR),
-            Length = Mathf.Min(LENGTH_MAX, report.ShortestSteps * POINTS_PER_STEP)
+            Length = Mathf.Min(LENGTH_MAX, report.ShortestSteps * POINTS_PER_STEP),
+            Ice = Mathf.Min(ICE_MAX, report.IcePoints),
+            Tunnels = Mathf.Min(TUNNEL_MAX, report.TunnelsNeeded * POINTS_PER_TUNNEL),
+            Currents = Mathf.Min(CURRENT_MAX, report.CurrentRuns * POINTS_PER_CURRENT_RUN)
         };
     }
 

@@ -94,6 +94,9 @@ public sealed class MapAiAnalysisPanel
         DrawScorePart("  Ít lời giải", score.Uniqueness, MapAiDifficultyProfile.UNIQUENESS_MAX);
         DrawScorePart("  Ô đổi chiều bắt buộc", score.Rotation, MapAiDifficultyProfile.ROTATION_MAX);
         DrawScorePart("  Độ dài tuyến", score.Length, MapAiDifficultyProfile.LENGTH_MAX);
+        DrawScorePart("  Cá đóng băng", score.Ice, MapAiDifficultyProfile.ICE_MAX);
+        DrawScorePart("  Hang phải dùng", score.Tunnels, MapAiDifficultyProfile.TUNNEL_MAX);
+        DrawScorePart("  Dòng chảy", score.Currents, MapAiDifficultyProfile.CURRENT_MAX);
         EditorGUILayout.LabelField("  Dễ dưới 50, Khó 50 đến 74, Siêu khó từ 75", EditorStyles.miniLabel);
     }
 

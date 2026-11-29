@@ -506,6 +506,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8442681327666958208}
   - component: {fileID: 6968357842755941048}
+  - component: {fileID: 9000000000000004001}
   m_Layer: 5
   m_Name: Lose
   m_TagString: Untagged
@@ -558,6 +559,7 @@ MonoBehaviour:
   titleText: {fileID: 2595576428833824458}
   replayLabel: {fileID: 8592907119488066596}
   catalog: {fileID: 11400000, guid: 6eed56f9069419d41bea57929b29d96c, type: 2}
+  motion: {fileID: 9000000000000004001}
 --- !u!1 &7672765802745554226
 GameObject:
   m_ObjectHideFlags: 0
@@ -784,3 +786,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PopupDimFade
   dim: {fileID: 3459162345560041237}
   duration: 0.22
+--- !u!114 &9000000000000004001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7058790952365774306}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1ceb4e01, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  title: {fileID: 8737814855916522406}
+  shark: {fileID: 2727022178491743302}
+  button: {fileID: 316628982054324328}
+  titleSeconds: 0.45
+  sharkDelay: 0.25
+  sharkSeconds: 0.8
+  sharkDropPixels: 220
+  swayDegrees: 4
+  bobPixels: 12
+  buttonDelay: 0.95
+  buttonSeconds: 0.35

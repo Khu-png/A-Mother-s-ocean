@@ -15,11 +15,10 @@ public class LevelManager : Singleton<LevelManager>
     private float freezeRemaining;
     private float freezeDuration;
     private int displayedSecond;
-    private bool winFixedChest;
-    private bool winRandomChest;
+    private readonly WinChest winChest = new WinChest();
     public int CurrentLevelNumber => currentLevelIndex + 1;
     public GridMap CurrentLevel => currentLevel;
-    public bool PendingWinChest => winFixedChest || winRandomChest;
+    public bool PendingWinChest => winChest.Pending;
     public bool HasPlayerMoved { get; private set; }
     public int CollectedTargetCount { get; private set; }
     public int TotalTargetCount { get; private set; }
@@ -171,10 +170,7 @@ public class LevelManager : Singleton<LevelManager>
 
     public void OnWin()
     {
-        winFixedChest = levels[currentLevelIndex].GrantsGiftChest
-            && !MenuPlayerProgress.IsLevelChestClaimed(CurrentLevelNumber);
-        winRandomChest = MenuPlayerProgress.RollChestDrop(difficultyConfig.GetChestChance(CurrentLevelNumber),
-            difficultyConfig.ChestGuaranteeAfter);
+        winChest.Decide(levels[currentLevelIndex], CurrentLevelNumber, difficultyConfig);
         GameManager.Ins.OnFinish();
     }
 
@@ -186,8 +182,8 @@ public class LevelManager : Singleton<LevelManager>
     public void ClaimWinReward()
     {
         MenuPlayerProgress.GrantCompletionCoins(PendingWinCoins);
-        if (winFixedChest) MenuPlayerProgress.GrantChestForLevel(CurrentLevelNumber);
-        MenuPlayerProgress.RecordChestRoll(winRandomChest);
+        winChest.Keep(CurrentLevelNumber);
+        MenuPlayerProgress.RecordCompletedLevel(CurrentLevelNumber);
         int nextIndex = currentLevelIndex + 1;
         if (HasLevelData(nextIndex)) PlayerPrefs.SetInt(CurrentLevelKey, nextIndex + 1);
         PlayerPrefs.Save();
@@ -207,6 +203,7 @@ public class LevelManager : Singleton<LevelManager>
     public void ResetProgress()
     {
         PlayerPrefs.SetInt(CurrentLevelKey, 1);
+        MenuPlayerProgress.ForgetCompletedLevels();
         PlayerPrefs.Save();
         currentLevelIndex = 0;
     }
@@ -217,20 +214,6 @@ public class LevelManager : Singleton<LevelManager>
         OnLoadLevel(currentLevelIndex);
         OnInit();
         currentLevel.PlayIntro();
-    }
-
-    public void OnNextLevel()
-    {
-        int nextLevel = SavedLevelNumber - 1;
-        if (!HasLevelData(nextLevel))
-        {
-            GameDiagnostics.LogError("không có level tiếp theo");
-            throw new UnityException("không có level tiếp theo");
-        }
-
-        OnDespawn();
-        OnLoadLevel(nextLevel);
-        OnInit();
     }
 
     public void OnRestart() => OnReplay();

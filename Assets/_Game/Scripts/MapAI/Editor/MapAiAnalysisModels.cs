@@ -53,6 +53,12 @@ public sealed class MapAiAnalysisResult
     public int DeadEndLeaves { get; set; }
     public int DeepestDeadEnd { get; set; }
     public int RotatorsOnSolution { get; set; }
+    // Filled by MapAiMechanicMetrics.
+    public int TunnelsOnSolution { get; set; }
+    public int CurrentRunsOnSolution { get; set; }
+    public float IcePoints { get; set; }
+    // Frozen babies the search ran into while they were still sealed.
+    public readonly HashSet<Vector2Int> IceThatBlocked = new HashSet<Vector2Int>();
     public int SuggestedSeconds { get; set; }
     public Vector2Int Start { get; set; }
     public Vector2Int Finish { get; set; }
