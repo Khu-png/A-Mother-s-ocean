@@ -11,7 +11,9 @@ public sealed class LevelIntroStyle
     [SerializeField] private Color dim = Color.black;
     [SerializeField] private Color titleShadow = Color.black;
     [SerializeField, Min(0f)] private float intensity = 1f;
+    [SerializeField] private AudioClip sound;
 
+    public AudioClip Sound => sound;
     public string Title => title;
     public Color Band => band;
     public Color Dim => dim;
@@ -23,7 +25,8 @@ public sealed class LevelIntroStyle
 // slides in and lands with a flash and a shake, holds, and fades out. One master alpha on
 // the root hides the dim, the banner and every effect in a single even beat. Wind streaks
 // blow across the banner the whole time. It starts once the loading cover is gone and
-// calls back when it has faded, so the tutorial pages come after it.
+// calls back when it has faded, so the tutorial pages come after it. Its sound plays on a
+// source on this object, so closing the banner early also silences it.
 public sealed class LevelIntroBanner : MonoBehaviour
 {
     [SerializeField] private CanvasGroup rootGroup;
@@ -40,6 +43,7 @@ public sealed class LevelIntroBanner : MonoBehaviour
     [SerializeField] private TextMeshProUGUI titleShadow;
     [SerializeField] private BannerAmbient ambient;
     [SerializeField] private BannerWind wind;
+    [SerializeField] private AudioSource voice;
     [SerializeField] private LevelIntroStyle hardStyle;
     [SerializeField] private LevelIntroStyle superHardStyle;
     [SerializeField, Min(0.01f)] private float dimSeconds = 0.25f;
@@ -67,6 +71,7 @@ public sealed class LevelIntroBanner : MonoBehaviour
         {
             if (LoadingManager.Ins.IsLoading || !GameManager.IsState(GameState.Gameplay)) return;
             started = true;
+            PlaySound();
         }
         elapsed += Time.unscaledDeltaTime;
         Apply(elapsed);
@@ -105,6 +110,11 @@ public sealed class LevelIntroBanner : MonoBehaviour
         running = false;
         finished = null;
         gameObject.SetActive(false);
+    }
+
+    private void PlaySound()
+    {
+        if (SoundManager.Ins.IsSoundEnabled) voice.PlayOneShot(style.Sound);
     }
 
     private void Complete()

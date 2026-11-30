@@ -9,12 +9,16 @@ public class Lose : UICanvas
     [SerializeField] private TMP_Text replayLabel;
     [SerializeField] private MenuCatalog catalog;
     [SerializeField] private LoseMotion motion;
+    [SerializeField] private HeartBreak heartBreak;
     private const float REFRESH_SECONDS = 0.5f;
     private float nextRefresh;
+    private bool leaving;
 
     public override void Open()
     {
         base.Open();
+        leaving = false;
+        heartBreak.Hide();
         replayButton.interactable = true;
         RefreshLabels();
         motion.Play();
@@ -23,9 +27,10 @@ public class Lose : UICanvas
     }
 
     // With no hearts the next one is counted down, and the screen changes when it arrives.
+    // While leaving, the labels stay as they were when the button was pressed.
     void Update()
     {
-        if (Time.unscaledTime >= nextRefresh) RefreshLabels();
+        if (!leaving && Time.unscaledTime >= nextRefresh) RefreshLabels();
     }
 
     private void RefreshLabels()
@@ -34,8 +39,8 @@ public class Lose : UICanvas
         bool hasLife = MenuPlayerProgress.Lives > 0;
         titleText.text = hasLife ? "OUT OF TIME"
             : $"NO HEARTS LEFT\n<size=50%>NEXT HEART {HeartRegen.Countdown}</size>";
-        replayLabel.text = hasLife ? "REPLAY  -1"
-            : CanBuyHeart ? $"BUY HEART  {catalog.HeartPrice}" : "MAIN MENU";
+        replayLabel.text = hasLife ? "REPLAY -1"
+            : CanBuyHeart ? $"BUY HEART {catalog.HeartPrice}" : "MAIN MENU";
     }
 
     // With no hearts, replay sells one at the shop price when it is affordable.
@@ -53,7 +58,9 @@ public class Lose : UICanvas
             return;
         }
         if (!MenuPlayerProgress.TrySpendLife()) return;
-        LevelManager.Ins.OnReplay();
+        // The level restarts once the spent heart has broken.
+        leaving = true;
+        heartBreak.Play(LevelManager.Ins.OnReplay);
     }
 
     public void OnClickMainMenu()

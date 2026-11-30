@@ -32,6 +32,11 @@ public class Win : UICanvas
     [Header("Firework Sync")]
     // Attack time of each bang in Win.mp3; the confetti bursts fire on these beats.
     [SerializeField] private float[] fireworkTimes = { 0.19f, 0.44f, 0.69f, 0.94f, 1.45f, 1.9f };
+    // The recorded bang is heard this long after its clip starts.
+    [SerializeField, Min(0f)] private float fireworkSoundLead = 0.05f;
+    [SerializeField, Range(0f, 1f)] private float fireworkVolume = 0.5f;
+    // Slightly different pitches, one per bang, so they do not sound copied.
+    [SerializeField] private float[] fireworkPitches = { 1f, 1.04f, 0.96f, 1.07f, 0.93f, 1.02f };
     private static readonly int INTRO_STATE = Animator.StringToHash("Intro");
     private static readonly int CLAIM_STATE = Animator.StringToHash("Claim");
     private bool readyToClaim;
@@ -89,17 +94,22 @@ public class Win : UICanvas
     private IEnumerator PlayFireworks()
     {
         SoundManager.Ins.PlaySound(GameConstants.WIN_SOUND);
-        float elapsed = 0f;
+        float started = Time.unscaledTime;
         for (int bang = 0; bang < fireworkTimes.Length; bang++)
         {
-            while (elapsed < fireworkTimes[bang])
-            {
-                yield return null;
-                elapsed += Time.unscaledDeltaTime;
-            }
+            float burst = started + fireworkTimes[bang];
+            while (Time.unscaledTime < burst - fireworkSoundLead) yield return null;
+            PlayBang(bang);
+            while (Time.unscaledTime < burst) yield return null;
             confettiEffects[bang % confettiEffects.Length].Play();
         }
         fireworks = null;
+    }
+
+    private void PlayBang(int bang)
+    {
+        float pitch = fireworkPitches[bang % fireworkPitches.Length];
+        SoundManager.Ins.PlaySound(GameConstants.FIREWORK_SOUND, pitch, fireworkVolume);
     }
 
     private IEnumerator ShowReward()
