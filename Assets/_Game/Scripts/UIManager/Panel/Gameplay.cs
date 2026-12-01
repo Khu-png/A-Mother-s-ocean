@@ -74,7 +74,7 @@ public class Gameplay : UICanvas
         string path = backgrounds.PathForLevel(levelManager.CurrentLevelNumber);
         if (path == loadedBackgroundPath) return;
         Sprite next = Resources.Load<Sprite>(path);
-        if (next == null) throw new UnityException($"Background '{path}' is missing from Resources.");
+        if (next == null) throw GameErrors.Create(GameError.BackgroundMissing, $"Background '{path}' is missing from Resources.");
         oceanBackground.sprite = next;
         if (loadedBackground != null) Resources.UnloadAsset(loadedBackground.texture);
         loadedBackground = next;

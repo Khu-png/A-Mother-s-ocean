@@ -17,6 +17,10 @@ public class LevelManager : Singleton<LevelManager>
     private int displayedSecond;
     private readonly WinChest winChest = new WinChest();
     public int CurrentLevelNumber => currentLevelIndex + 1;
+    public int LevelCount => levels.Length;
+    // The level Play leads to. A finished save moves on by itself once an update adds levels.
+    public int NextLevelNumber => Mathf.Max(SavedLevelNumber, MenuPlayerProgress.CompletedLevels + 1);
+    public bool AllLevelsCompleted => MenuPlayerProgress.CompletedLevels >= LevelCount;
     public GridMap CurrentLevel => currentLevel;
     public bool PendingWinChest => winChest.Pending;
     public bool HasPlayerMoved { get; private set; }
@@ -140,11 +144,16 @@ public class LevelManager : Singleton<LevelManager>
 
     public void OnPlay()
     {
-        int savedLevelIndex = SavedLevelNumber - 1;
-        if (!HasLevelData(savedLevelIndex))
-            throw new UnityException("Không có dữ liệu level đã lưu.");
+        if (AllLevelsCompleted)
+        {
+            UIManager.Ins.OpenUI<AllClear>();
+            return;
+        }
+        int nextIndex = NextLevelNumber - 1;
+        if (!HasLevelData(nextIndex))
+            throw GameErrors.Create(GameError.SavedLevelMissing, "Không có dữ liệu level đã lưu.");
 
-        LoadingManager.Ins.LoadGameplay(savedLevelIndex);
+        LoadingManager.Ins.LoadGameplay(nextIndex);
     }
 
     public void OnDespawn()
@@ -154,8 +163,8 @@ public class LevelManager : Singleton<LevelManager>
 
     public void OnLoadLevel(int levelIndex)
     {
-        if (!HasLevelData(levelIndex)) throw new UnityException("Không có dữ liệu level hợp lệ.");
-        if (levelMap == null) throw new UnityException("Scene Grid Map chưa được gán.");
+        if (!HasLevelData(levelIndex)) throw GameErrors.Create(GameError.LevelDataInvalid, "Không có dữ liệu level hợp lệ.");
+        if (levelMap == null) throw GameErrors.Create(GameError.GridMapUnassigned, "Scene Grid Map chưa được gán.");
         currentLevelIndex = levelIndex;
         currentLevel = levelMap;
         currentLevel.SetCameraController(cameraController);
@@ -192,7 +201,7 @@ public class LevelManager : Singleton<LevelManager>
     public void ContinueAfterWin()
     {
         if (HasLevelData(currentLevelIndex + 1)) LoadingManager.Ins.LoadGameplay(currentLevelIndex + 1);
-        else LoadingManager.Ins.LoadMainMenu();
+        else UIManager.Ins.OpenUI<AllClear>();
     }
 
     public void PlayWinTransition(System.Action completed)

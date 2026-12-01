@@ -54,7 +54,7 @@ public partial class GridMap
             case TutorialFocusKind.TunnelExit:
                 return TunnelFocus(false);
             default:
-                throw new UnityException("Loại mục tiêu tutorial không hợp lệ.");
+                throw GameErrors.Create(GameError.TutorialFocusUnknown, "Loại mục tiêu tutorial không hợp lệ.");
         }
     }
 
@@ -65,7 +65,7 @@ public partial class GridMap
             return CreateFocus(target.WorldPosition,
                 target.DisplaySprite, target.DisplayColor);
         }
-        throw new UnityException("Level tutorial cần có một cá mập con.");
+        throw GameErrors.Create(GameError.TutorialBabyMissing, "Level tutorial cần có một cá mập con.");
     }
 
     // Copies the nearest tile's look so it can be drawn above the dim overlay.
@@ -95,7 +95,7 @@ public partial class GridMap
             nearestDistance = distance;
             found = true;
         }
-        if (!found) throw new UnityException("Level tutorial cần có ít nhất một ô đường hầm.");
+        if (!found) throw GameErrors.Create(GameError.TutorialTunnelMissing, "Level tutorial cần có ít nhất một ô đường hầm.");
         return TileFocus(tiles[nearest], tunnels[nearest].FocusSprite, Color.white, 0f);
     }
 
@@ -123,7 +123,7 @@ public partial class GridMap
             nearestDistance = distance;
             found = true;
         }
-        if (!found) throw new UnityException($"Level tutorial cần có ít nhất một {label}.");
+        if (!found) throw GameErrors.Create(GameError.TutorialTileMissing, $"Level tutorial cần có ít nhất một {label}.");
         return nearest;
     }
 

@@ -86,7 +86,7 @@ public sealed class LevelDifficultyConfig : ScriptableObject
         {
             if (tiers[i].Difficulty == difficulty) return tiers[i].CoinReward;
         }
-        throw new UnityException($"{name}: no tier is defined for {difficulty}.");
+        throw GameErrors.Create(GameError.DifficultyTierMissing, $"{name}: no tier is defined for {difficulty}.");
     }
 
     public float GetChestChance(int levelNumber)
@@ -96,7 +96,7 @@ public sealed class LevelDifficultyConfig : ScriptableObject
         {
             if (tiers[i].Difficulty == difficulty) return tiers[i].ChestChance;
         }
-        throw new UnityException($"{name}: no tier is defined for {difficulty}.");
+        throw GameErrors.Create(GameError.DifficultyTierMissing, $"{name}: no tier is defined for {difficulty}.");
     }
 
     void OnValidate()

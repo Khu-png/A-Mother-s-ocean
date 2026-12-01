@@ -37,6 +37,7 @@ public abstract class OptionsPanel : UICanvas
     public void OnClickTutorial()
     {
         SoundManager.Ins.PlayButtonSound();
+        UIManager.Ins.OpenUI<HowToPlay>();
     }
 
     private void RefreshIcons()

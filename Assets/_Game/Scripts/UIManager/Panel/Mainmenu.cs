@@ -127,7 +127,8 @@ public sealed class Mainmenu : UICanvas
 
     private void Refresh()
     {
-        currentLevelText.text = $"LEVEL\n{LevelManager.SavedLevelNumber}";
+        currentLevelText.text = LevelManager.Ins.AllLevelsCompleted
+            ? "ALL\nCLEAR" : $"LEVEL\n{LevelManager.Ins.NextLevelNumber}";
         RefreshHearts();
         RefreshCoins();
         giftPage.Refresh();

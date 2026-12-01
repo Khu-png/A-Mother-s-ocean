@@ -59,7 +59,7 @@ public partial class GridMap
         {
             if (pick-- == 0) return cell;
         }
-        throw new System.InvalidOperationException("RandomCell needs a non-empty collection.");
+        throw GameErrors.Create(GameError.EmptyCellPick, "RandomCell needs a non-empty collection.");
     }
 
     private void TickMotherPulse()

@@ -65,7 +65,7 @@ public sealed class MenuCatalog : ScriptableObject
         {
             if (powerUps[i].Id == id) return powerUps[i];
         }
-        throw new UnityException($"Power-up '{id}' is absent from the catalog.");
+        throw GameErrors.Create(GameError.PowerUpUnknown, $"Power-up '{id}' is absent from the catalog.");
     }
     public MenuSkinOffer GetSkin(string skinId)
     {
@@ -73,6 +73,6 @@ public sealed class MenuCatalog : ScriptableObject
         {
             if (skins[i].Id == skinId) return skins[i];
         }
-        throw new UnityException($"Skin '{skinId}' is absent from the catalog.");
+        throw GameErrors.Create(GameError.SkinUnknown, $"Skin '{skinId}' is absent from the catalog.");
     }
 }

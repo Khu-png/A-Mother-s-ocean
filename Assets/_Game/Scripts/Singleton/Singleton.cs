@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
@@ -11,7 +10,7 @@ public class Singleton<T> : MonoBehaviour where T : MonoBehaviour
     {
         if (ins != null && ins != instance)
         {
-            throw new InvalidOperationException($"Only one {typeof(T).Name} may be registered.");
+            throw GameErrors.Create(GameError.DuplicateManager, $"Only one {typeof(T).Name} may be registered.");
         }
 
         ins = instance;

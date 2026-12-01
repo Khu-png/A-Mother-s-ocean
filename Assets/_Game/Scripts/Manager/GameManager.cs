@@ -22,6 +22,13 @@ public class GameManager : Singleton<GameManager>
         OnInit();
     }
 
+    // Leaving the app in the middle of a level pauses it, so the player comes back to a
+    // stopped clock. Outside a running level OnPause does nothing.
+    void OnApplicationPause(bool isPaused)
+    {
+        if (isPaused) OnPause();
+    }
+
     void OnDestroy()
     {
         if (IsState(GameState.Pause)) Time.timeScale = resumeTimeScale;
@@ -51,6 +58,8 @@ public class GameManager : Singleton<GameManager>
 
     public static bool IsState(GameState state) => gameState == state;
 
+    public static GameState State => gameState;
+
     public void OnInit()
     {
         LoadingManager.Ins.LoadMainMenu();
@@ -67,7 +76,7 @@ public class GameManager : Singleton<GameManager>
         ChangeState(GameState.Gameplay);
         UIManager.Ins.CloseAll();
         if (UIManager.Ins.OpenUI<Gameplay>() == null)
-            throw new UnityException("Gameplay prefab is missing from UIManager.");
+            throw GameErrors.Create(GameError.GameplayPrefabMissing, "Gameplay prefab is missing from UIManager.");
     }
 
     public void OnPause()

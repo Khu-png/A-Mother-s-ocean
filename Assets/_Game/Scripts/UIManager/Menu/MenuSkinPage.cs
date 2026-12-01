@@ -149,6 +149,6 @@ public sealed class MenuSkinPage : MonoBehaviour
         {
             if (catalog.Skins[i].Id == MenuPlayerProgress.EquippedSkin) return i;
         }
-        throw new UnityException("Equipped skin is absent from the menu catalog.");
+        throw GameErrors.Create(GameError.EquippedSkinMissing, "Equipped skin is absent from the menu catalog.");
     }
 }

@@ -9,7 +9,7 @@ public static class GridVisual
     public static Transform BuildGrid(Transform parent, GridBoardLayout layout,
         float lineWidth, Color color, Material lineMaterial)
     {
-        if (lineMaterial == null) throw new System.InvalidOperationException("Assign Grid Material on the GridMap prefab.");
+        if (lineMaterial == null) throw GameErrors.Create(GameError.GridMaterialUnassigned, "Assign Grid Material on the GridMap prefab.");
         Transform gridRoot = new GameObject("Grid").transform;
         gridRoot.SetParent(parent, false);
 

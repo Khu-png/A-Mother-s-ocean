@@ -100,7 +100,7 @@ public static class MenuPlayerProgress
 
     public static void EquipSkin(string skinId)
     {
-        if (!IsSkinOwned(skinId)) throw new UnityException("Cannot equip an unowned skin.");
+        if (!IsSkinOwned(skinId)) throw GameErrors.Create(GameError.SkinNotOwned, "Cannot equip an unowned skin.");
         PlayerPrefs.SetString(EQUIPPED_SKIN_KEY, skinId);
         PlayerPrefs.Save();
     }
@@ -109,7 +109,7 @@ public static class MenuPlayerProgress
     // game halfway through cannot lose or repeat the reward.
     public static void OpenChest(List<ChestReward> rewards)
     {
-        if (Chests <= 0) throw new UnityException("No gift chest is available.");
+        if (Chests <= 0) throw GameErrors.Create(GameError.NoChest, "No gift chest is available.");
         PlayerPrefs.SetInt(CHESTS_KEY, Chests - 1);
         for (int i = 0; i < rewards.Count; i++) Keep(rewards[i]);
         PlayerPrefs.Save();

@@ -141,7 +141,7 @@ public sealed class MenuNavigationController : MonoBehaviour
         {
             if (pages[i].Tab == tab) return pages[i].Page;
         }
-        throw new UnityException($"Menu page is not configured for {tab}.");
+        throw GameErrors.Create(GameError.MenuPageMissing, $"Menu page is not configured for {tab}.");
     }
 
     private MenuTabButton TabFor(MenuTabId tab)
@@ -150,6 +150,6 @@ public sealed class MenuNavigationController : MonoBehaviour
         {
             if (tabs[i].Tab == tab) return tabs[i];
         }
-        throw new UnityException($"Menu tab is not configured for {tab}.");
+        throw GameErrors.Create(GameError.MenuTabMissing, $"Menu tab is not configured for {tab}.");
     }
 }

@@ -77,7 +77,7 @@ public sealed class ChestLootTable
             }
             rewards.Add(new ChestReward(entry.Kind, entry.PowerUp, amount, null));
         }
-        if (rewards.Count == 0) throw new UnityException("The chest loot table needs a power-up entry.");
+        if (rewards.Count == 0) throw GameErrors.Create(GameError.ChestLootEmpty, "The chest loot table needs a power-up entry.");
         return rewards;
     }
 

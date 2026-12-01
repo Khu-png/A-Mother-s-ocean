@@ -43,7 +43,7 @@ public partial class GridMap
     {
         Vector2Int cell = target.Tile.Cell;
         if (!blocks.TryGetValue(cell, out BlockTile registered) || registered != target)
-            throw new UnityException("Hammer target is not a registered obstacle.");
+            throw GameErrors.Create(GameError.HammerTargetInvalid, "Hammer target is not a registered obstacle.");
         blocks.Remove(cell);
         hammerImpactPending = false;
         target.PlayBreak(() => PlayRockBreak(cell));

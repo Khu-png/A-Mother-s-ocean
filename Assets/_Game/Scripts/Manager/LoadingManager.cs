@@ -12,10 +12,8 @@ public class LoadingManager : Singleton<LoadingManager>
     [SerializeField, Min(0.01f)] private float progressSpeed = 0.8f;
     [SerializeField, Min(1f)] private float videoTimeout = 15f;
     [SerializeField, Min(0f)] private float videoWarmupTime = 0.25f;
+    private readonly MenuVideoLoader menuVideo = new MenuVideoLoader();
     private Coroutine loadingRoutine;
-    private VideoPlayer menuVideo;
-    private bool firstFrameReady;
-    private bool videoFailed;
 
     public bool IsLoading { get; private set; }
     public float Progress { get; private set; }
@@ -28,9 +26,20 @@ public class LoadingManager : Singleton<LoadingManager>
 
     void OnDisable()
     {
-        if (loadingRoutine != null) StopCoroutine(loadingRoutine);
-        ReleaseVideoEvents();
-        menuVideo = null;
+        Abandon();
+    }
+
+    // Gives up whatever load is running, even one that broke halfway, and opens the menu.
+    public void ForceMainMenu()
+    {
+        Abandon();
+        LoadMainMenu();
+    }
+
+    private void Abandon()
+    {
+        StopAllCoroutines();
+        menuVideo.Release();
         loadingRoutine = null;
         IsLoading = false;
     }
@@ -90,6 +99,7 @@ public class LoadingManager : Singleton<LoadingManager>
         }
         catch (System.Exception exception)
         {
+            ErrorHandler.Ins.Report(exception);
             GameDiagnostics.LogException(exception, this);
             loadingRoutine = null;
             IsLoading = false;
@@ -111,7 +121,8 @@ public class LoadingManager : Singleton<LoadingManager>
         Mainmenu menu = UIManager.Ins.OpenUI<Mainmenu>();
         if (menu == null)
         {
-            GameDiagnostics.LogError("Mainmenu prefab is missing from UIManager.", this);
+            ErrorHandler.Ins.Report(GameErrors.Create(GameError.MainMenuPrefabMissing,
+                "Mainmenu prefab is missing from UIManager."));
             IsLoading = false;
             loadingRoutine = null;
             yield break;
@@ -143,66 +154,24 @@ public class LoadingManager : Singleton<LoadingManager>
 
     private IEnumerator PrepareVideo(Mainmenu menu)
     {
-        menuVideo = menu.BackgroundVideo;
-        if (menuVideo == null)
+        VideoPlayer source = menu.BackgroundVideo;
+        // A menu set to a still background has no video to wait for.
+        if (source == null)
         {
             yield return MoveProgress(0.95f);
             yield break;
         }
-        BeginVideoPreparation();
-        yield return WaitForVideo(false, 0.78f);
-        if (!videoFailed)
+        menuVideo.Begin(source);
+        yield return menuVideo.Wait(false, videoTimeout, () => AdvanceProgress(0.78f));
+        if (!menuVideo.Failed)
         {
             yield return MoveProgress(0.8f);
             menuVideo.Play();
-            yield return WaitForVideo(true, 0.93f);
+            yield return menuVideo.Wait(true, videoTimeout, () => AdvanceProgress(0.93f));
         }
-        ReleaseVideoEvents();
-        ShowVideoResult(menu);
-        if (!videoFailed) yield return new WaitForSecondsRealtime(videoWarmupTime);
-        menuVideo = null;
+        menuVideo.Finish(menu);
+        if (!menuVideo.Failed) yield return new WaitForSecondsRealtime(videoWarmupTime);
         yield return MoveProgress(0.95f);
-    }
-
-    private void BeginVideoPreparation()
-    {
-        firstFrameReady = false;
-        videoFailed = false;
-        menuVideo.errorReceived += OnVideoError;
-        menuVideo.frameReady += OnFrameReady;
-        menuVideo.sendFrameReadyEvents = true;
-        menuVideo.Stop();
-        menuVideo.Prepare();
-    }
-
-    private IEnumerator WaitForVideo(bool waitForFrame, float progressTarget)
-    {
-        float deadline = Time.realtimeSinceStartup + videoTimeout;
-        while (!IsVideoReady(waitForFrame) && !videoFailed && Time.realtimeSinceStartup < deadline)
-        {
-            AdvanceProgress(progressTarget);
-            yield return null;
-        }
-        if (!IsVideoReady(waitForFrame)) videoFailed = true;
-    }
-
-    private bool IsVideoReady(bool waitForFrame)
-    {
-        return waitForFrame ? firstFrameReady : menuVideo.isPrepared;
-    }
-
-    private void ShowVideoResult(Mainmenu menu)
-    {
-        if (videoFailed)
-        {
-            menuVideo.Stop();
-            menu.ShowBackgroundFallback();
-            GameDiagnostics.LogWarning("Menu video could not start; showing the static background.", menu);
-        }
-        else
-        {
-            menu.ShowVideoBackground();
-        }
     }
 
     private IEnumerator MoveProgress(float target)
@@ -225,21 +194,4 @@ public class LoadingManager : Singleton<LoadingManager>
         if (progressSlider != null) progressSlider.SetValueWithoutNotify(Progress);
         if (progressText != null) progressText.text = $"{Mathf.FloorToInt(Progress * 100f)}%";
     }
-
-    private void OnFrameReady(VideoPlayer source, long frame) => firstFrameReady = true;
-
-    private void OnVideoError(VideoPlayer source, string message)
-    {
-        videoFailed = true;
-        GameDiagnostics.LogWarning($"Menu video: {message}", source);
-    }
-
-    private void ReleaseVideoEvents()
-    {
-        if (menuVideo == null) return;
-        menuVideo.errorReceived -= OnVideoError;
-        menuVideo.frameReady -= OnFrameReady;
-        menuVideo.sendFrameReadyEvents = false;
-    }
-
 }
