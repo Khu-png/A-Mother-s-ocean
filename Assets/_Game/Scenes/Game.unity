@@ -218,6 +218,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e1ce8e1ce8e1ce8e1ce8e1ce8e1ce81, type: 2}
   - {fileID: 11400000, guid: 9e1ce9e1ce9e1ce9e1ce9e1ce9e1ce91, type: 2}
   - {fileID: 11400000, guid: a0e1cea0e1cea0e1cea0e1cea0e1cea1, type: 2}
+  - {fileID: 11400000, guid: 1ce1ce1ce1ce1ce1ce1ce1ce1cebf001, type: 2}
+  - {fileID: 11400000, guid: a0e2064dba32c014fa162ba694872c27, type: 2}
   levelMap: {fileID: 1037034053}
   cameraController: {fileID: 519420033}
   difficultyConfig: {fileID: 11400000, guid: 4e8a1c3f7b2d4a6c8e0f1a2b3c4d5e6f, type: 2}
@@ -874,6 +876,7 @@ MonoBehaviour:
   musicSource: {fileID: 879553658}
   soundSource: {fileID: 879553659}
   pitchedSoundSource: {fileID: 879553660}
+  pitchedVoiceCount: 24
   musicEntries:
   - id: Menu
     clip: {fileID: 8300000, guid: 83b771b2da69b204187278d52412f121, type: 3}

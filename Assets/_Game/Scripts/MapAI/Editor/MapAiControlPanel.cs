@@ -11,7 +11,8 @@ public enum MapAiEditorCommand
     DiscardPreview,
     CreateLevel,
     PreviousPreview,
-    NextPreview
+    NextPreview,
+    GeminiGenerate
 }
 
 [Serializable]
@@ -53,7 +54,7 @@ public sealed class MapAiControlPanel
 
     public MapAiEditorCommand Draw(Rect area, MapAiGenerationSettings settings,
         bool hasPreview, bool canApplyPreview, int previewIndex,
-        int previewCount, string status)
+        int previewCount, string status, bool geminiReady)
     {
         MapAiEditorCommand command = MapAiEditorCommand.None;
         GUILayout.BeginArea(area, EditorStyles.helpBox);
@@ -79,6 +80,12 @@ public sealed class MapAiControlPanel
             // A fresh seed on every press, so each press gives different maps.
             settings.Seed = Environment.TickCount;
             command = MapAiEditorCommand.Generate;
+        }
+        // The ticked settings above are the request; Gemini places the key cells.
+        using (new EditorGUI.DisabledScope(!geminiReady))
+        {
+            if (GUILayout.Button("Gemini tạo map theo các ô trên", GUILayout.Height(28f)))
+                command = MapAiEditorCommand.GeminiGenerate;
         }
 
         if (hasPreview)

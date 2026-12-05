@@ -80,6 +80,14 @@ public sealed class MapAiGridDocument
         version++;
     }
 
+    // A layout of the current size with its own locks, such as the key cells Gemini placed.
+    public void LoadLocked(string[] layout, bool[] locks)
+    {
+        rows = new List<string>(NormalizeRows(layout, width, height));
+        lockedCells = new List<bool>(locks);
+        version++;
+    }
+
     public void ApplyPreview(string[] replacement)
     {
         rows = new List<string>(NormalizeRows(replacement, width, height));

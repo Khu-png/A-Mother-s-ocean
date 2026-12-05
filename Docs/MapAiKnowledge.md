@@ -139,6 +139,10 @@ công cụ giới hạn số lần tìm đường.
 - Hai ống góc giống nhau sát nhau: -3 mỗi cặp.
 - Hai cá con sát nhau: -6 mỗi cặp.
 - Từ 3 cá con trở lên trên cùng một hàng hoặc cột: -4 mỗi cá con thừa.
+- Lời giải dồn vào một phần bàn chơi: tính trên mọi lời giải tìm được, nửa ít ô hơn
+  (trái/phải hoặc trên/dưới) phải chứa ít nhất 30% số ô của lời giải; thiếu mỗi 5% trừ 3.
+  Lời giải không chạm tới ít nhất (số cột − 1) cột hoặc (số hàng − 1) hàng: −3 mỗi cột/hàng thiếu.
+  Level 3 đạt 42% và 5/6 cột, nên không bị trừ.
 - Tuyến ngắn nhất quá ngắn so với số ô (tối thiểu 20%, 30%, 40% số ô theo Dễ, Khó, Siêu
   khó): -2 điểm mỗi bước thiếu.
 
@@ -160,6 +164,62 @@ XST.TX      (6 cột, 5 hàng, mức Siêu khó, 4 cá con)
 Lý do: cả cột phải toàn đá, đá rải như nhiễu, hai xoáy nước và hai ống góc sát nhau,
 ba cá con cùng một cột, và quan trọng nhất **lời giải không dùng ô đổi chiều nào** nên
 không có câu đố (8 bước, 0 ô đổi chiều bắt buộc).
+
+Bản đồ thử nghiệm bị chê vì **lời giải chỉ nằm ở nửa phải**, nửa trái chỉ chứa
+đường sai nên trông như ô thừa:
+
+```
+.|.SOT      (6 cột, 5 hàng, Khó, 2 lời giải, cần đúng 3 trong 5 xoáy nước)
+O|-.F-
+XX..T.
+.XB-O-
+OX.TOT
+```
+Số đo: lời giải chạm 4/6 cột, nửa trái chỉ có 12% ô của lời giải. Từ đây có luật trải
+lời giải ở mục 6. Chỉ đạt các số đo độ khó (xoáy nước bắt buộc, ngõ cụt) là chưa đủ:
+**lời giải phải đi qua cả bàn chơi**, như level 3 đi từ trái sang phải.
+
+Bản đồ thử nghiệm thứ hai trải khắp bàn nhưng bị chê **quá tuyến tính, dễ**: chỉ cần nhìn
+cá con, đi lấy rồi về đích. Nó vẫn bắt giẫm đúng 3 trong 5 xoáy nước, nhưng các xoáy
+nước nằm sẵn trên đường đi tới cá con nên người chơi giẫm mà không phải nghĩ:
+
+```
+O|T|.|
+.C.T.C
+XOX.AO
+.TF.TS
+XO|.XO
+```
+
+Số đo mới (`MapAiChoiceAnalyzer`): dọc lời giải, tại mỗi bước thử các nước sai còn lại;
+nước sai đi tiếp được ít nhất 3 bước là **lựa chọn đáng tin**; lựa chọn mà đúng và sai
+khác nhau ở chỗ giẫm xoáy nước hay không là **lựa chọn xoáy nước**. Lấy giá trị nhỏ nhất
+trên các lời giải.
+
+| Bản đồ | Lựa chọn đáng tin | Lựa chọn xoáy nước |
+|---|---|---|
+| Level 3 | 3 | **3** |
+| Thử nghiệm 1 (dồn nửa phải) | 4 | 2 |
+| Thử nghiệm 2 (tuyến tính) | 3 | **1** |
+
+Kết luận: độ khó kiểu level 3 nằm ở **số lựa chọn xoáy nước**, không phải số ngõ cụt hay
+điểm tổng. Bộ chấm cộng 5 điểm cho mỗi lựa chọn xoáy nước (tối đa 4).
+
+Bản đồ thử nghiệm thứ ba bị chê có **ô thừa**: ba ống ở cột giữa không nằm trên lời giải
+nào và cũng không phải bẫy người chơi hay đi vào:
+
+```
+OT..|O
+TF-X.T
+.X-.OS
+OX|.O.
+ET|.|.
+```
+
+Luật mới: mỗi ống và xoáy nước phải **nằm trên một lời giải** hoặc **nằm trên vài bước
+đầu của một bẫy đáng tin** (bẫy đi tiếp được ít nhất 3 bước). Ô nào không thuộc hai loại
+đó là `FillerSpecials`, bị trừ 4 điểm mỗi ô. Level 3 có 0 ô thừa: ống góc duy nhất
+không nằm trên lời giải chính là cái bẫy nổi tiếng ngay cạnh S.
 
 ## 8. Cách AI nên trả lời khi được nhờ đề xuất bản đồ
 
@@ -192,20 +252,81 @@ Mỗi lần người thiết kế bấm "Map tốt" hoặc "Map xấu", một d�
 | `rows` | bản đồ được chấm |
 | `difficulty`, `targetCount`, `has*`, `*Ratio` | thông số sinh |
 | `canComplete`, `completionSteps`, `decisionPoints`, `deadEnds`, `completePaths` | số đo phân tích |
-| `layout` | số đo bố cục (đá ở rìa, hàng đá đầy, cặp sát nhau...) |
-| `rotation` | `rotatorCount`, `rotatorsOnRoute` nhỏ nhất và lớn nhất, `requiresRotation`, `decoyRoutes` |
+| `layout` | số đo bố cục (đá ở rìa, hàng đá đầy, cặp sát nhau...) và độ trải của lời giải: `SolutionColumns`, `SolutionRows`, `WeakestHalfPercent` |
+| `rotation` | `rotatorCount`, `rotatorsOnRoute` nhỏ nhất và lớn nhất, `requiresRotation`, `decoyRoutes`, `BelievableChoices`, `RotatorChoices`, `FillerSpecials` |
 
 Cách học: đọc các dòng `rating = -1` có `reason`, tìm điểm chung ở `layout` và `rotation`,
 rồi biến thành luật hoặc đổi trọng số. Cần ít nhất khoảng 30 đến 50 phản hồi nhất quán
 trước khi đổi trọng số tự động.
 
-## 10. Còn thiếu và cần làm tiếp
+## 10. Bộ tạo câu đố xoáy nước (từ v7)
+
+Khi bật xoáy nước và **không** bật băng, hang hay dòng chảy, bộ sinh không đào mê cung nữa
+mà làm như người thiết kế level 3 (`MapAiPuzzleSearch`):
+
+1. Đặt S, F, cá con, xoáy nước, ít đá (tối đa 18%) và ống (22%) ngẫu nhiên trên bàn trống.
+2. Sửa từng chút: đổi chỗ hai ô, hoặc đổi một ô trống, ống hay đá thành loại khác.
+3. Giữ thay đổi nếu bản đồ gần mục tiêu hơn (`MapAiPuzzleGoal`); 4 lần làm lại × 450 bước.
+4. Ô bị khóa không bao giờ bị đụng; cùng hạt giống luôn ra cùng bản đồ.
+
+Mục tiêu theo cấp:
+
+| | Dễ | Khó | Siêu khó |
+|---|---|---|---|
+| Xoáy nước phải đi qua | 1 | 3 | 3 |
+| Lựa chọn giẫm xoáy hay không | ≥1 | ≥3 | ≥4 |
+| Số lời giải tối đa | 6 | 3 | 2 |
+| Độ dài lời giải tối thiểu | 35% ô | 45% ô | 50% ô |
+
+Bị phạt: ống hoặc xoáy thừa, lời giải dồn một nửa bàn, điểm độ khó lệch cấp yêu cầu.
+Có băng, hang hoặc dòng chảy thì vẫn dùng bộ đào mê cung cũ.
+
+Đo 12 bản đồ mỗi cấu hình (ngoài Unity):
+
+| | Bộ cũ (mê cung) | Bộ mới |
+|---|---|---|
+| Đúng cấp yêu cầu | Siêu khó: hơn 90% bị chấm Dễ | Dễ 12/12, Khó 6x5 10/12 (2 ra Siêu khó), Siêu khó 12/12 |
+| Xoáy bắt buộc | 1 | 1 (Dễ), 3 (Khó/Siêu khó) |
+| Lựa chọn xoáy | gần 0 | 2,3–5,3 trung bình |
+| Ống/xoáy thừa | nhiều | 0–0,3 |
+| Đá cột phải | 66–84% | rải đều, 8–17% |
+| Thời gian một bản | dưới 0,1 giây | 0,65–2,1 giây |
+
+## 11. Trợ lý Gemini trong AI Map Designer
+
+Mục "Trợ lý AI (Gemini)" nằm đầu cột phải. Gemini **đặt bố cục** và **giải thích**; phần còn
+lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra, nên luôn chơi được.
+
+- **Gemini tạo map theo các ô trên** (nút ở cột trái): các ô tick bên trái tự thành câu mẫu
+  "Tạo map 6x5, độ khó: Khó, số cá con: 2, tỉ lệ đá: 32%, ô chức năng: ..." (hiện ở cột phải,
+  kèm ô ghi chú thêm không bắt buộc) → Gemini trả về toạ độ các ô chính và thời gian → tool đặt
+  các ô đó lên lưới, **khoá lại**, rồi bộ sinh xếp phần còn lại và tạo 5 bản mẫu.
+  - Map có xoáy nước, không băng/hang/dòng chảy: Gemini đặt xuất phát, đích, cá con, xoáy nước.
+  - Các map khác (bộ đào mê cung): Gemini chỉ đặt xuất phát và đích. Bộ đào mê cung tạo đường
+    dạng cây; cá con khoá sẵn hay rơi vào nhánh cụt, mà luật không cho đi lại ô cũ nên không lấy
+    được, vì vậy cá con để bộ sinh tự đặt lên tuyến chính.
+  - Ô Gemini đặt vẫn bị khoá sau đó: bấm "Tạo bản đồ mẫu" để có thêm bản khác trên cùng bố cục;
+    bỏ khoá bằng chế độ "Khóa / mở khóa ô".
+  - Thời gian luôn là bội của 30 giây, điền vào ô "Thời gian (giây)" khi lưu màn. Mốc theo level
+    làm tay: Dễ 60–120 giây, Khó 120–180 giây, Siêu khó 180–240 giây.
+  - Đo ngoài Unity với bố cục kiểu Gemini: Khó 6x5 xoáy 9/12 thành công (8 Khó, 1 Siêu khó),
+    Siêu khó 6x7 8/8 (đều Siêu khó, ~4 giây/bản), Dễ không ô chức năng 12/12, Khó xoáy + băng
+    8/12 nhưng bộ đào mê cung chấm cả 8 là Dễ.
+- **AI giải thích map**: gửi bản đồ đang hiện cùng số liệu phân tích → Gemini giải thích đường
+  giải, chỗ dễ đi sai và gợi ý sửa.
+- Toàn bộ file này được gửi kèm mỗi câu hỏi, nên sửa file này là "dạy" Gemini.
+- Khoá API lưu trong EditorPrefs của máy, không nằm trong project hay bản build. Lấy khoá ở
+  https://aistudio.google.com/apikey. Model mặc định `gemini-3.8-flash` (có gói miễn phí; gói
+  miễn phí có thể được Google dùng để cải thiện sản phẩm, nên đừng gửi gì riêng tư).
+- Code: `MapAiGeminiClient` (gọi API), `MapAiAssistantPrompts` (lời nhắn),
+  `MapAiAssistantLayout` (toạ độ Gemini trả về, kiểm tra và khoá ô), `MapAiAssistantPanel` (giao diện).
+
+## 12. Còn thiếu và cần làm tiếp
 
 - Một level Khó và một level Siêu khó **làm tay** thật để hiệu chỉnh mốc điểm.
 - Thang điểm chưa đo thời gian và tỉ lệ thắng của người chơi thật; khi có dữ liệu chơi
   thật thì dùng chúng để chỉnh lại.
-- Bộ sinh hiện chỉ bắt buộc **một** ô đổi chiều; level 3 cần 3 trong 5. Cần sinh nhiều ô
-  đổi chiều đặt gần nhau ở giữa với ống ở nhiều chỗ.
+- Bộ tạo câu đố chưa hỗ trợ băng, hang, dòng chảy.
 - Hạng mục chưa quyết: có đưa số cá con, kích thước lưới và thời gian vào điểm độ khó hay không.
 
 ## Ice baby sharks (digits 1-9)

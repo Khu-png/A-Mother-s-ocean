@@ -185,25 +185,36 @@ public sealed class MapAiPreviewCollection
         HashSet<string> uniqueMaps = new HashSet<string>();
         string lastIssue = "Không tạo được bản đồ hợp lệ khác nhau.";
         int maximumAttempts = requestedCount * MAX_ATTEMPTS_PER_SAMPLE;
-        for (int attempt = 0; attempt < maximumAttempts; attempt++)
+        // A whirlpool puzzle takes about a second to build, so the wait is shown.
+        try
         {
-            int seed = unchecked(settings.Seed + attempt * SEED_STEP);
-            MapAiGenerationResult result = MapAiToolApi.Generate(
-                current, locks, settings.CreateForSeed(seed));
-            if (!result.Success)
+            for (int attempt = 0; attempt < maximumAttempts && samples.Count < requestedCount; attempt++)
             {
-                lastIssue = result.Message;
-                continue;
+                UnityEditor.EditorUtility.DisplayProgressBar("AI Map Designer",
+                    $"Đang tạo bản đồ {samples.Count + 1}/{requestedCount}...",
+                    samples.Count / (float)requestedCount);
+                lastIssue = TryAdd(current, locks, settings, attempt, uniqueMaps, lastIssue);
             }
-
-            string key = string.Join("\n", result.Rows);
-            if (!uniqueMaps.Add(key)) continue;
-            samples.Add(new MapAiPreviewSample(result.Rows, result.Message));
-            if (samples.Count == requestedCount) break;
+        }
+        finally
+        {
+            UnityEditor.EditorUtility.ClearProgressBar();
         }
 
         if (samples.Count == 0) return $"Không tạo được bản đồ mẫu hợp lệ. {lastIssue}";
         return $"Đã tạo {samples.Count}/{requestedCount} bản đồ mẫu khác nhau, hợp lệ.";
+    }
+
+    // Builds one map and keeps it if it is new; returns the latest reason a build failed.
+    private string TryAdd(MapAiMapData current, bool[] locks, MapAiGenerationSettings settings,
+        int attempt, HashSet<string> uniqueMaps, string lastIssue)
+    {
+        int seed = unchecked(settings.Seed + attempt * SEED_STEP);
+        MapAiGenerationResult result = MapAiToolApi.Generate(current, locks, settings.CreateForSeed(seed));
+        if (!result.Success) return result.Message;
+        if (uniqueMaps.Add(string.Join("\n", result.Rows)))
+            samples.Add(new MapAiPreviewSample(result.Rows, result.Message));
+        return lastIssue;
     }
 
     public void SetSingle(string[] rows, string message)

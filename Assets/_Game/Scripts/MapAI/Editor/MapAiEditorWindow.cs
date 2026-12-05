@@ -51,14 +51,15 @@ public sealed class MapAiEditorWindow : EditorWindow
 
         MapAiEditorCommand command = controls.Draw(left, generation,
             hasPreview, previewCanApply, previewCollection.SelectedIndex,
-            previewCollection.Count, status);
+            previewCollection.Count, status, analysisPanel.Assistant.Ready);
         Execute(command);
         MapAiAnalysisResult displayedAnalysis = hasPreview ? previewAnalysis : analysis;
         MapAiGridOverlay overlay = MapAiGridOverlay.Build(displayedAnalysis, analysisPanel);
         string[] displayedRows = hasPreview ? previewRows : document.ToRows();
         if (viewport.Draw(center, document, displayedRows, hasPreview,
             controls.BrushCode, controls.LockMode, overlay, this)) AnalyzeCurrent();
-        if (analysisPanel.Draw(right, displayedAnalysis, displayedRows, generation)) RequestAiProposal();
+        if (analysisPanel.Draw(right, displayedAnalysis, displayedRows, generation))
+            analysisPanel.Assistant.Explain(displayedRows, displayedAnalysis, generation, Repaint);
     }
     private void DrawToolbar()
     {
@@ -89,6 +90,8 @@ public sealed class MapAiEditorWindow : EditorWindow
             controls.TimeLimitSeconds, out levelData);
         else if (command == MapAiEditorCommand.PreviousPreview) SelectAdjacentPreview(-1);
         else if (command == MapAiEditorCommand.NextPreview) SelectAdjacentPreview(1);
+        else if (command == MapAiEditorCommand.GeminiGenerate)
+            analysisPanel.Assistant.Layout(generation, GenerateFromLayout, Repaint);
     }
 
     private void Resize()
@@ -196,37 +199,17 @@ public sealed class MapAiEditorWindow : EditorWindow
         status = MapLevelRegistration.Register(controls.LevelManager, controls.LevelNumber, asset);
     }
 
-    private void RequestAiProposal()
+    // Gemini's key cells go on an empty grid locked, so the puzzle generator fills the rest
+    // around them. They stay locked afterwards: "Tạo bản đồ mẫu" then gives more maps on them.
+    private void GenerateFromLayout(MapAiAssistantLayout layout)
     {
-        MapAiMapData current = document.Snapshot();
-        MapAiToolSnapshot snapshot = MapAiToolApi.ReadAndAnalyze(current,
-            generation.SearchBudget, generation.Difficulty);
-        MapAiProposal proposal = MapAiProviderRegistry.Provider.Propose(
-            analysisPanel.AiRequest, snapshot);
-        if (!MapAiToolApi.MatchesVersion(proposal, current))
-        {
-            status = "Đề xuất AI dựa trên phiên bản bản đồ cũ nên đã bị từ chối.";
-            return;
-        }
-        if (!MatchesDocumentSize(proposal.Rows))
-        {
-            status = "Kích thước đề xuất của AI không khớp với bản đồ hiện tại.";
-            return;
-        }
-        previewRows = proposal.Rows;
-        previewCollection.SetSingle(proposal.Rows, proposal.Explanation);
-        SelectPreview();
-        status = proposal.Explanation;
-    }
-
-    private bool MatchesDocumentSize(string[] rows)
-    {
-        if (rows.Length != document.Height) return false;
-        for (int y = 0; y < rows.Length; y++)
-        {
-            if (rows[y].Length != document.Width) return false;
-        }
-        return true;
+        Undo.RecordObject(this, "Đặt bố cục Gemini");
+        document.Resize(generation.Columns, generation.Rows);
+        document.LoadLocked(layout.ToRows(generation.Columns, generation.Rows),
+            layout.ToLocks(generation.Columns, generation.Rows));
+        controls.TimeLimitSeconds = layout.Seconds;
+        generation.Seed = Environment.TickCount;
+        GeneratePreview();
     }
 
     private static bool FitsSupportedSize(string[] rows)

@@ -3,7 +3,7 @@ using UnityEngine;
 
 public static class MapAiGenerator
 {
-    public const int VERSION = 6;
+    public const int VERSION = 7;
     private const int MAX_ATTEMPTS = 16;
 
     public static MapAiGenerationResult Generate(MapAiMapData current,
@@ -13,6 +13,7 @@ public static class MapAiGenerator
         if (validationIssue != string.Empty)
             return Failure(current.ToRows(), validationIssue, settings);
 
+        if (UsesPuzzleSearch(settings)) return GeneratePuzzle(current, locks, settings);
         string[] lastRows = current.ToRows();
         string lastIssue = "Không tìm được cấu hình hợp lệ trong ngân sách sinh map.";
         bool foundCandidate = false;
@@ -66,6 +67,24 @@ public static class MapAiGenerator
                 $"Hạt giống {settings.Seed}, bộ tạo v{VERSION}; điểm tốt nhất {bestScore}.",
                 lastRows, bestAnalysis);
         return Failure(lastRows, lastIssue, settings);
+    }
+
+    // Whirlpool puzzles are built like level 3; ice, caves and currents need the maze builder.
+    public static bool UsesPuzzleSearch(MapAiGenerationSettings settings)
+    {
+        return settings.HasRotate && !settings.HasIce && !settings.HasTunnel && !settings.HasCurrent;
+    }
+
+    private static MapAiGenerationResult GeneratePuzzle(MapAiMapData current, bool[] locks,
+        MapAiGenerationSettings settings)
+    {
+        if (!MapAiPuzzleSearch.TryCreate(current, locks, settings, out string[] rows,
+            out MapAiAnalysisResult analysis, out string issue))
+            return Failure(current.ToRows(), issue, settings);
+        float score = MapAiDifficultyProfile.Score(MapAiDifficultyProfile.Measure(analysis)).Total;
+        return new MapAiGenerationResult(true,
+            $"Hạt giống {settings.Seed}, bộ tạo câu đố xoáy nước v{VERSION}; điểm độ khó {score:0}.",
+            rows, analysis);
     }
 
     private static bool ApplyPuzzleFocus(char[,] cells,

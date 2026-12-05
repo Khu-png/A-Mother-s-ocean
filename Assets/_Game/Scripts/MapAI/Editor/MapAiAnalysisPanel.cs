@@ -27,30 +27,31 @@ public sealed class MapAiAnalysisPanel
     [SerializeField] private MapAiOverlayMode overlayMode;
     [SerializeField] private int selectedBranch = -1;
     [SerializeField] private int selectedPath = -1;
-    [SerializeField] private string aiRequest = string.Empty;
     [SerializeField] private string feedbackReason = string.Empty;
     [SerializeField] private string feedbackStatus = string.Empty;
+    [SerializeField] private MapAiAssistantPanel assistant = new MapAiAssistantPanel();
 
     public MapAiOverlayMode OverlayMode => overlayMode;
     public int SelectedBranch => selectedBranch;
     public int SelectedPath => selectedPath;
-    public string AiRequest => aiRequest;
+    public MapAiAssistantPanel Assistant => assistant;
 
+    // Returns true when Gemini should explain the shown map. The Gemini section comes first.
     public bool Draw(Rect area, MapAiAnalysisResult result, string[] rows,
         MapAiGenerationSettings settings)
     {
-        bool requestAi = false;
         GUILayout.BeginArea(area, EditorStyles.helpBox);
         scroll = EditorGUILayout.BeginScrollView(scroll);
+        bool explain = assistant.Draw(settings);
+        EditorGUILayout.Space(8f);
         DrawSummary(result);
         DrawOverlays();
         DrawPaths(result);
         DrawBranches(result);
         DrawFeedback(result, rows, settings);
-        requestAi = DrawAiSection();
         EditorGUILayout.EndScrollView();
         GUILayout.EndArea();
-        return requestAi;
+        return explain;
     }
 
     private static void DrawSummary(MapAiAnalysisResult result)
@@ -210,21 +211,5 @@ public sealed class MapAiAnalysisPanel
         MapAiFeedbackVote vote = new MapAiFeedbackVote { Rating = rating, Reason = feedbackReason.Trim() };
         feedbackStatus = MapAiFeedbackLog.Save(vote, rows, settings, result);
         feedbackReason = string.Empty;
-    }
-
-    // Shown only once an AI provider is registered; with none connected there is nothing to ask.
-    private bool DrawAiSection()
-    {
-        IMapAiEditorProvider provider = MapAiProviderRegistry.Provider;
-        if (provider == null) return false;
-
-        EditorGUILayout.Space(8f);
-        EditorGUILayout.LabelField("Tích hợp AI", EditorStyles.boldLabel);
-        EditorGUILayout.LabelField("Nhà cung cấp", provider.DisplayName);
-        aiRequest = EditorGUILayout.TextArea(aiRequest, GUILayout.MinHeight(54f));
-        using (new EditorGUI.DisabledScope(aiRequest.Trim().Length == 0))
-        {
-            return GUILayout.Button("Yêu cầu AI đề xuất");
-        }
     }
 }

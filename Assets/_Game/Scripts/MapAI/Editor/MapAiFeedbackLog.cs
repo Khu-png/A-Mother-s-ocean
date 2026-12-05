@@ -69,7 +69,7 @@ public static class MapAiFeedbackLog
             decisionPoints = analysis.DecisionPoints,
             deadEnds = analysis.DeadEnds.Count,
             completePaths = analysis.Paths.Count,
-            layout = MapAiLayoutRules.Measure(rows),
+            layout = MapAiLayoutRules.Measure(rows, analysis),
             rotation = MapAiRotationPuzzle.Measure(rows, settings.SearchBudget, settings.Difficulty, analysis)
         };
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath));
