@@ -20,7 +20,7 @@ public static class GameplayIntroPages
     public const int PIPES_LEVEL = 3;
     public const int ICE_LEVEL = 8;
     public const int CURRENT_LEVEL = 9;
-    public const int TUNNEL_LEVEL = 10;
+    public const int TUNNEL_LEVEL = 11;
     private const string NEXT = "\n<size=55%>Tap or swipe to continue</size>";
     private const string START = "\n<size=55%>Tap or swipe to start</size>";
 

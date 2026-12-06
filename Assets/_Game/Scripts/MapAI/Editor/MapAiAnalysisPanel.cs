@@ -36,13 +36,13 @@ public sealed class MapAiAnalysisPanel
     public int SelectedPath => selectedPath;
     public MapAiAssistantPanel Assistant => assistant;
 
-    // Returns true when Gemini should explain the shown map. The Gemini section comes first.
-    public bool Draw(Rect area, MapAiAnalysisResult result, string[] rows,
+    // Returns what Gemini was asked to do with the shown map. The Gemini section comes first.
+    public MapAiAssistantAction Draw(Rect area, MapAiAnalysisResult result, string[] rows,
         MapAiGenerationSettings settings)
     {
         GUILayout.BeginArea(area, EditorStyles.helpBox);
         scroll = EditorGUILayout.BeginScrollView(scroll);
-        bool explain = assistant.Draw(settings);
+        MapAiAssistantAction explain = assistant.Draw(settings);
         EditorGUILayout.Space(8f);
         DrawSummary(result);
         DrawOverlays();

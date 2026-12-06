@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4900e0c10a6d4edf972a93a0948a4c04, type: 3}
+  m_Name: MapAiTileArt
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::MapAiTileArt
+  empty: {fileID: 2800000, guid: 1d775bd617c242d99952dcc3a7c2e09f, type: 3}
+  rock: {fileID: 2800000, guid: 581843e7cb0940f5b215986535686b99, type: 3}
+  start: {fileID: 2800000, guid: e8bf4f987bc34ba7852cad6361401ab8, type: 3}
+  finish: {fileID: 2800000, guid: 4d21d569363c4a20ba782e4727c585ab, type: 3}
+  rotate: {fileID: 2800000, guid: 5ab6f7bb82e54d0ba8acd3a493fe9a9f, type: 3}
+  pipeStraight: {fileID: 2800000, guid: 420f0d3a9e4947299796be7e0b2bf4b9, type: 3}
+  pipeCorner: {fileID: 2800000, guid: a4ef82d10eb245fc8eb35f9fe9845196, type: 3}
+  conveyor: {fileID: 2800000, guid: 1f85091a9a934b6c9ff3dc902a8d2070, type: 3}
+  baby: {fileID: 2800000, guid: afa8a508199048b79057191219a05cd9, type: 3}
+  ice:
+  - {fileID: 2800000, guid: 6041bcff142a469ca4761341ea29fa78, type: 3}
+  - {fileID: 2800000, guid: 739864fa66ec4d268dfef3787e2fb4b5, type: 3}
+  - {fileID: 2800000, guid: e1c031007cb144f99eb0890d2f442def, type: 3}
+  - {fileID: 2800000, guid: c4a9f9c030e5448e9a7c0d423ca17868, type: 3}
+  - {fileID: 2800000, guid: 7cf3ef51408a47ff8b3dc5fe8848f0ec, type: 3}
+  - {fileID: 2800000, guid: edc1f717e6a34dbb930cfd50c3e99e7d, type: 3}
+  - {fileID: 2800000, guid: 20312c34602f4e16a9a7b462975ec3b2, type: 3}
+  - {fileID: 2800000, guid: 1ca7ecb9650e465caefd220fb020fb81, type: 3}
+  - {fileID: 2800000, guid: 985b5ba201f841828aa6c1b1ebabd528, type: 3}
+  tunnelIn:
+  - {fileID: 2800000, guid: 6afb7ffeb5304c07a2932629c7de4c09, type: 3}
+  - {fileID: 2800000, guid: 998f434a47a14a3c80cc81e5aa83dc26, type: 3}
+  - {fileID: 2800000, guid: 1932784557e942f4b2d0f7b145f5e4ae, type: 3}
+  - {fileID: 2800000, guid: d45e939dea1d469d80e1823e056b8672, type: 3}
+  tunnelOut:
+  - {fileID: 2800000, guid: ac2456761513458aaf803eed6727168a, type: 3}
+  - {fileID: 2800000, guid: f8ea1aaa7ebc4711a803757f2a931961, type: 3}
+  - {fileID: 2800000, guid: a2a7666ed53a40ab8b559f90badf8aa7, type: 3}
+  - {fileID: 2800000, guid: 568eb80bc01f43368888ba61fa46001b, type: 3}

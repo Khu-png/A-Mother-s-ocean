@@ -20,6 +20,7 @@ public sealed class MapAiControlPanel
 {
     private const int SAMPLE_COUNT = 5;
     private const int ICE_BRUSH = 16;
+    private const int HIGHEST_ICE = 9;
     private const int TUNNEL_ENTRANCE_BRUSH = 17;
     private const int TUNNEL_EXIT_BRUSH = 18;
     private static readonly string[] BRUSH_NAMES =
@@ -36,7 +37,9 @@ public sealed class MapAiControlPanel
 
     [SerializeField] private Vector2 scroll;
     [SerializeField] private int selectedBrush;
-    [SerializeField] private int iceCounter = 2;
+    // Frozen babies painted so far in the current run, counting down from the last baby.
+    [SerializeField] private int iceStep;
+    [NonSerialized] private int babyCount = 2;
     [SerializeField] private int tunnelPair = 1;
     [SerializeField] private bool lockMode;
     [SerializeField] private bool contentSettings = true;
@@ -57,6 +60,7 @@ public sealed class MapAiControlPanel
         int previewCount, string status, bool geminiReady)
     {
         MapAiEditorCommand command = MapAiEditorCommand.None;
+        babyCount = settings.TargetCount;
         GUILayout.BeginArea(area, EditorStyles.helpBox);
         scroll = EditorGUILayout.BeginScrollView(scroll);
         EditorGUILayout.LabelField("Tạo bản đồ", EditorStyles.boldLabel);
@@ -172,7 +176,7 @@ public sealed class MapAiControlPanel
 
     private char CodeForBrush(int brush)
     {
-        if (brush == ICE_BRUSH) return (char)('0' + iceCounter);
+        if (brush == ICE_BRUSH) return NextIce == 0 ? 'T' : (char)('0' + NextIce);
         if (brush == TUNNEL_ENTRANCE_BRUSH) return (char)('a' + tunnelPair - 1);
         if (brush == TUNNEL_EXIT_BRUSH) return MapCode.TunnelExitCode(tunnelPair - 1);
         return BRUSH_CODES[brush];
@@ -193,10 +197,23 @@ public sealed class MapAiControlPanel
     {
         EditorGUILayout.BeginHorizontal();
         DrawBrushButton(ICE_BRUSH);
-        EditorGUI.BeginDisabledGroup(selectedBrush != ICE_BRUSH);
-        iceCounter = EditorGUILayout.IntSlider(iceCounter, 1, 9);
-        EditorGUI.EndDisabledGroup();
+        if (selectedBrush == ICE_BRUSH && GUILayout.Button("Làm lại từ đầu", GUILayout.Width(100f))) iceStep = 0;
         EditorGUILayout.EndHorizontal();
+        if (selectedBrush == ICE_BRUSH)
+            EditorGUILayout.HelpBox(NextIce == 0
+                ? "Bấm con cá cứu ĐẦU TIÊN: nó là cá thường, không đóng băng."
+                : $"Bấm con cá cứu muộn nhất còn lại: băng {NextIce} (phải cứu {NextIce} con khác trước). "
+                + $"Số tự giảm dần từ {Mathf.Max(0, babyCount - 1)} (số cá con trừ 1) tới 0.",
+                MessageType.Info);
+    }
+
+    // Babies are numbered from the last one to rescue down to the first, which stays plain.
+    private int NextIce => Mathf.Clamp(babyCount - 1 - iceStep, 0, HIGHEST_ICE);
+
+    public void AfterPaint()
+    {
+        if (selectedBrush != ICE_BRUSH || lockMode) return;
+        iceStep = NextIce == 0 ? 0 : iceStep + 1;
     }
 
     private void DrawBrushButton(int brush)

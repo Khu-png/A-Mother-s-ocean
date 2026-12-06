@@ -17,6 +17,13 @@ public static class MapAiTileDecorator
         int rotateCount = Mathf.RoundToInt(eligible.Count * settings.RotateRatio);
         int straightCount = Mathf.RoundToInt(eligible.Count * settings.StraightOneWayRatio);
         int cornerCount = Mathf.RoundToInt(eligible.Count * settings.CornerOneWayRatio);
+        // A whirlpool puzzle is made of pipes: the ones its route needs stay even with
+        // "ô một chiều" unticked, which only decides how many extra pipes are added.
+        if (settings.HasRotate)
+        {
+            straightCount = Mathf.Max(straightCount, CountAll(cells, IsStraight));
+            cornerCount = Mathf.Max(cornerCount, CountAll(cells, IsCorner));
+        }
         if (!ValidateExistingCounts(cells, rotateCount,
             straightCount, cornerCount, out issue)) return false;
 

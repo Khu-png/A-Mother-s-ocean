@@ -2,6 +2,13 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum MapAiAssistantAction
+{
+    None,
+    Explain,
+    Revise
+}
+
 // The key cells Gemini places for a map: start, gate, babies and whirlpools, plus a play time.
 // They go on the grid locked, and the generator fills every other cell around them. The maze
 // builder (ice, caves, currents, or no whirlpools) puts babies on its own route, so for those

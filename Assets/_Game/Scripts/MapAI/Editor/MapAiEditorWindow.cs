@@ -7,6 +7,9 @@ public sealed class MapAiEditorWindow : EditorWindow
     private const float LEFT_WIDTH = 320f;
     private const float RIGHT_WIDTH = 310f;
     private const float GAP = 4f;
+    private const string TILE_ART_PATH = "Assets/_Game/Scripts/MapAI/Editor/MapAiTileArt.asset";
+    // The grid pictures, loaded on every enable so a window restored by Unity gets them too.
+    [NonSerialized] private MapAiTileArt tileArt;
     [SerializeField] private LevelData levelData;
     [SerializeField] private MapAiGridDocument document = new MapAiGridDocument();
     [SerializeField] private MapAiGenerationSettings generation = new MapAiGenerationSettings();
@@ -27,6 +30,7 @@ public sealed class MapAiEditorWindow : EditorWindow
     }
     void OnEnable()
     {
+        tileArt = AssetDatabase.LoadAssetAtPath<MapAiTileArt>(TILE_ART_PATH);
         document.Initialize();
         generation.Columns = document.Width;
         generation.Rows = document.Height;
@@ -57,9 +61,21 @@ public sealed class MapAiEditorWindow : EditorWindow
         MapAiGridOverlay overlay = MapAiGridOverlay.Build(displayedAnalysis, analysisPanel);
         string[] displayedRows = hasPreview ? previewRows : document.ToRows();
         if (viewport.Draw(center, document, displayedRows, hasPreview,
-            controls.BrushCode, controls.LockMode, overlay, this)) AnalyzeCurrent();
-        if (analysisPanel.Draw(right, displayedAnalysis, displayedRows, generation))
-            analysisPanel.Assistant.Explain(displayedRows, displayedAnalysis, generation, Repaint);
+            controls.BrushCode, controls.LockMode, overlay, tileArt, this))
+        {
+            controls.AfterPaint();
+            AnalyzeCurrent();
+        }
+        AskGemini(analysisPanel.Draw(right, displayedAnalysis, displayedRows, generation),
+            displayedRows, displayedAnalysis);
+    }
+
+    private void AskGemini(MapAiAssistantAction action, string[] rows, MapAiAnalysisResult shown)
+    {
+        if (action == MapAiAssistantAction.Explain)
+            analysisPanel.Assistant.Explain(rows, shown, generation, Repaint);
+        else if (action == MapAiAssistantAction.Revise)
+            analysisPanel.Assistant.Revise(rows, shown, generation, GenerateFromLayout, Repaint);
     }
     private void DrawToolbar()
     {

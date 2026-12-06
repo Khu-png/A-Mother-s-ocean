@@ -314,6 +314,11 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
     8/12 nhưng bộ đào mê cung chấm cả 8 là Dễ.
 - **AI giải thích map**: gửi bản đồ đang hiện cùng số liệu phân tích → Gemini giải thích đường
   giải, chỗ dễ đi sai và gợi ý sửa.
+- **Gemini sửa map này theo ghi chú**: gửi bản đồ đang hiện (lưới hoặc bản xem trước) cùng số
+  liệu phân tích, ô ghi chú là yêu cầu sửa (ví dụ "đẩy cá con ra xa đích"), và các ô tick là mục
+  tiêu. Gemini trả bố cục ô chính cùng định dạng như "tạo map"; bộ sinh dựng lại phần còn lại
+  rồi phân tích kiểm tra. Map mê cung (băng, hang, dòng chảy) Gemini chỉ đặt lại S và F.
+  Bố cục mới thay lưới hiện tại (có Hoàn tác).
 - Toàn bộ file này được gửi kèm mỗi câu hỏi, nên sửa file này là "dạy" Gemini.
 - Khoá API lưu trong EditorPrefs của máy, không nằm trong project hay bản build. Lấy khoá ở
   https://aistudio.google.com/apikey. Model mặc định `gemini-3.8-flash` (có gói miễn phí; gói
@@ -337,9 +342,19 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
   rescued babies freezes it again.
 - `MapAiMapData.IsFrozenAt` carries the rule; `MapAiPathSearch` applies it in the move
   filter and in the decision-point count. Paint it by hand with the "Cá con băng" brush
-  (counter slider 1-9), or tick "Có cá con đóng băng" to let the generator freeze one baby
-  (two with 4 or more targets). Ice only scores, and a generated map is only kept, when the
-  search actually ran into a sealed baby.
+  (counter slider 1-9, it is the number written into the cell), or tick "Có cá con đóng băng".
+  The generator then freezes **every baby except the first on the route**, numbered 1, 2, 3...
+  in route order (N babies: one plain, then ice 1 to N-1). The numbers are all different, so
+  the babies can only be rescued in that one order; forcing the order is what makes ice hard.
+  A generated map is only kept when the search actually ran into a sealed baby.
+- Hand editing the rescue order: pick the "Cá con băng" brush (no slider). Click the babies
+  from the LAST one to rescue down to the first: the numbers count down by themselves from
+  (number of babies - 1) to 1, and the last click paints a plain baby. "Làm lại từ đầu" restarts
+  the run. The numbers are shown on the grid.
+- Known weakness (measured): the maze builder places the babies along a short tree-shaped
+  route, so ice maps asked as Hard or Super hard mostly score Easy, and 6x5 Super hard often
+  fails the "whole row or column of rock" rule. A puzzle search for ice (numbers fixed on the
+  babies first, then rocks and pipes searched like the whirlpool puzzles) is the planned fix.
 - Level 1 style check: `S.T.1F` is solvable (one solution); `S1.T.F` is not.
 
 ## Current tiles (v > ^ <)
@@ -374,7 +389,8 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
 
 ## Feature limit in the generator
 
-- A generated map uses at most three kinds of feature tiles: one-way pipes, rotators, ice,
-  caves and currents. Rocks do not count. Once three are ticked `MapAiFeaturePicker` hides
-  the others. Hand painting is not limited.
+- A generated map uses at most three kinds of feature tiles: one-way pipes, rotators, caves
+  and currents. Rocks and frozen babies ("Có cá con đóng băng", ticked above the feature list)
+  do not count. Once three are ticked `MapAiFeaturePicker` hides the others. Hand painting is
+  not limited.
 

@@ -15,8 +15,8 @@ public sealed class MapAiAssistantPanel
 
     public bool Ready => MapAiGeminiClient.HasKey && !waiting;
 
-    // Returns true when "AI giải thích map" was pressed.
-    public bool Draw(MapAiGenerationSettings settings)
+    // Returns the button pressed: "AI giải thích map" or "Gemini sửa map này".
+    public MapAiAssistantAction Draw(MapAiGenerationSettings settings)
     {
         EditorGUILayout.Space(8f);
         EditorGUILayout.LabelField("Trợ lý AI (Gemini)", EditorStyles.boldLabel);
@@ -25,14 +25,15 @@ public sealed class MapAiAssistantPanel
         EditorGUILayout.HelpBox(MapAiAssistantPrompts.Request(settings), MessageType.None);
         EditorGUILayout.LabelField("Ghi chú thêm (không bắt buộc)");
         note = EditorGUILayout.TextArea(note, GUILayout.MinHeight(36f));
-        bool explain;
+        MapAiAssistantAction action = MapAiAssistantAction.None;
         using (new EditorGUI.DisabledScope(!Ready))
         {
-            explain = GUILayout.Button("AI giải thích map");
+            if (GUILayout.Button("AI giải thích map")) action = MapAiAssistantAction.Explain;
+            if (GUILayout.Button("Gemini sửa map này theo ghi chú")) action = MapAiAssistantAction.Revise;
         }
         if (waiting) EditorGUILayout.HelpBox("Đang hỏi Gemini...", MessageType.Info);
         if (answer != string.Empty) EditorGUILayout.HelpBox(answer, MessageType.None);
-        return explain;
+        return action;
     }
 
     private static void DrawKey()
@@ -52,7 +53,21 @@ public sealed class MapAiAssistantPanel
     // Asks Gemini where the key cells of a map with these settings go; onLayout places them.
     public void Layout(MapAiGenerationSettings settings, Action<MapAiAssistantLayout> onLayout, Action repaint)
     {
-        Ask(MapAiAssistantPrompts.Layout(settings, note.Trim()), true, reply =>
+        AskLayout(MapAiAssistantPrompts.Layout(settings, note.Trim()), settings, onLayout, repaint);
+    }
+
+    // Asks Gemini to improve the shown map as the note says; its new key cells come back like a layout.
+    public void Revise(string[] rows, MapAiAnalysisResult analysis, MapAiGenerationSettings settings,
+        Action<MapAiAssistantLayout> onLayout, Action repaint)
+    {
+        AskLayout(MapAiAssistantPrompts.Revise(rows, analysis, settings, note.Trim()),
+            settings, onLayout, repaint);
+    }
+
+    private void AskLayout(string prompt, MapAiGenerationSettings settings,
+        Action<MapAiAssistantLayout> onLayout, Action repaint)
+    {
+        Ask(prompt, true, reply =>
         {
             bool usable = MapAiAssistantPrompts.TryReadLayout(reply, settings,
                 out MapAiAssistantLayout layout, out string message);

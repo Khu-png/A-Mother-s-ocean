@@ -33,11 +33,17 @@ MonoBehaviour:
   - level: 9
     difficulty: 0
   - level: 10
-    difficulty: 0
+    difficulty: 2
   - level: 11
-    difficulty: 1
-  - level: 12
     difficulty: 0
+  - level: 12
+    difficulty: 1
+  - level: 13
+    difficulty: 0
+  - level: 14
+    difficulty: 0
+  - level: 15
+    difficulty: 1
   rules: []
   tiers:
   - difficulty: 0

@@ -1,7 +1,8 @@
 using UnityEditor;
 
-// The tile choices of the map generator. Rocks are plain terrain; of the feature tiles a map
-// may hold at most MAXIMUM_FEATURES kinds, so once that many are ticked the others are hidden.
+// The tile choices of the map generator. Rocks and frozen babies are ticked on their own and do
+// not count; of the feature tiles a map may hold at most MAXIMUM_FEATURES kinds, so once that
+// many are ticked the others are hidden.
 public static class MapAiFeaturePicker
 {
     public const int MAXIMUM_FEATURES = 3;
@@ -10,12 +11,11 @@ public static class MapAiFeaturePicker
     {
         settings.HasRocks = EditorGUILayout.ToggleLeft("Có ô đá", settings.HasRocks);
         if (settings.HasRocks) settings.RockRatio = RatioField("Tỷ lệ đá", settings.RockRatio, 0.75f);
+        settings.HasIce = EditorGUILayout.ToggleLeft("Có cá con đóng băng", settings.HasIce);
         EditorGUILayout.LabelField($"Ô chức năng ({Count(settings)}/{MAXIMUM_FEATURES})",
             EditorStyles.boldLabel);
         DrawOneWay(settings);
         DrawRotate(settings);
-        if (Offer(settings, settings.HasIce))
-            settings.HasIce = EditorGUILayout.ToggleLeft("Có cá con đóng băng", settings.HasIce);
         DrawTunnel(settings);
         DrawCurrent(settings);
         if (Count(settings) >= MAXIMUM_FEATURES)
@@ -25,7 +25,7 @@ public static class MapAiFeaturePicker
 
     private static int Count(MapAiGenerationSettings settings)
     {
-        return (settings.HasOneWay ? 1 : 0) + (settings.HasRotate ? 1 : 0) + (settings.HasIce ? 1 : 0)
+        return (settings.HasOneWay ? 1 : 0) + (settings.HasRotate ? 1 : 0)
             + (settings.HasTunnel ? 1 : 0) + (settings.HasCurrent ? 1 : 0);
     }
 

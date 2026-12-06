@@ -11,7 +11,7 @@ public sealed class MapAiGridViewport
 
     public bool Draw(Rect area, MapAiGridDocument document, string[] displayedRows,
         bool isPreview, char? brush, bool lockMode, MapAiGridOverlay overlay,
-        UnityEngine.Object undoOwner)
+        MapAiTileArt art, UnityEngine.Object undoOwner)
     {
         EditorGUI.DrawRect(area, new Color(0.09f, 0.11f, 0.13f));
         HandleNavigation(area);
@@ -30,7 +30,7 @@ public sealed class MapAiGridViewport
                 Rect cellRect = new Rect(origin.x + x * cellSize,
                     origin.y + y * cellSize, cellSize, cellSize);
                 DrawCell(cellRect, map.GetCell(cell), overlay, cell,
-                    !isPreview && document.IsLocked(x, y), cellStyle);
+                    !isPreview && document.IsLocked(x, y), art);
                 if (!isPreview && HandlePaint(cellRect, document, x, y,
                     brush, lockMode, undoOwner)) changed = true;
             }
@@ -65,16 +65,21 @@ public sealed class MapAiGridViewport
     }
 
     private static void DrawCell(Rect rect, char code, MapAiGridOverlay overlay,
-        Vector2Int cell, bool locked, GUIStyle cellStyle)
+        Vector2Int cell, bool locked, MapAiTileArt art)
     {
-        Color color = CellColor(code);
-        if (overlay.Shortest.Contains(cell)) color = Color.Lerp(color, new Color(0.2f, 0.85f, 0.25f), 0.55f);
-        if (overlay.DeadEnds.Contains(cell)) color = Color.Lerp(color, new Color(1f, 0.65f, 0.1f), 0.5f);
-        if (overlay.Misleading.Contains(cell)) color = Color.Lerp(color, new Color(1f, 0.2f, 0.65f), 0.65f);
-        EditorGUI.DrawRect(new Rect(rect.x + 1f, rect.y + 1f,
-            rect.width - 2f, rect.height - 2f), color);
-        GUI.Label(rect, code.ToString(), cellStyle);
-        if (locked) GUI.Label(new Rect(rect.xMax - 18f, rect.y + 2f, 16f, 16f), "L");
+        Rect inner = new Rect(rect.x + 1f, rect.y + 1f, rect.width - 2f, rect.height - 2f);
+        MapAiCellIcons.Draw(inner, code, art);
+        if (overlay.Shortest.Contains(cell)) EditorGUI.DrawRect(inner, new Color(0.2f, 0.85f, 0.25f, 0.4f));
+        if (overlay.DeadEnds.Contains(cell)) EditorGUI.DrawRect(inner, new Color(1f, 0.65f, 0.1f, 0.4f));
+        if (overlay.Misleading.Contains(cell)) EditorGUI.DrawRect(inner, new Color(1f, 0.2f, 0.65f, 0.5f));
+        if (locked) DrawLock(rect);
+    }
+
+    private static void DrawLock(Rect rect)
+    {
+        Rect badge = new Rect(rect.xMax - 18f, rect.y + 2f, 16f, 16f);
+        EditorGUI.DrawRect(badge, new Color(0.05f, 0.07f, 0.09f, 0.85f));
+        GUI.Label(badge, "L", EditorStyles.centeredGreyMiniLabel);
     }
 
     private static bool HandlePaint(Rect rect, MapAiGridDocument document,
@@ -100,20 +105,6 @@ public sealed class MapAiGridViewport
         };
         style.normal.textColor = Color.white;
         return style;
-    }
-
-    private static Color CellColor(char code)
-    {
-        if (code == 'X') return new Color(0.08f, 0.1f, 0.12f);
-        if (code == 'S') return new Color(0.1f, 0.62f, 0.34f);
-        if (code == 'F') return new Color(0.18f, 0.42f, 0.78f);
-        if (code == 'T') return new Color(0.82f, 0.55f, 0.08f);
-        if (MapCode.IsIce(code)) return new Color(0.2f, 0.62f, 0.82f);
-        if (MapCode.IsConveyor(code)) return new Color(0.12f, 0.58f, 0.4f);
-        if (MapCode.IsTunnel(code)) return MapTunnelColors.For(code);
-        if (code == 'O') return new Color(0.78f, 0.3f, 0.08f);
-        if (MapCode.IsOneWay(code)) return new Color(0.08f, 0.42f, 0.58f);
-        return new Color(0.2f, 0.25f, 0.28f);
     }
 
     private static void DrawPreviewLabel(Rect area, bool isPreview, GUIStyle style)

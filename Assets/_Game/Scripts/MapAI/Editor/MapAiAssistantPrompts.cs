@@ -31,14 +31,29 @@ public static class MapAiAssistantPrompts
 
     public static string Layout(MapAiGenerationSettings settings, string note)
     {
+        string extra = note.Length > 0 ? $"\nGhi chú thêm của người thiết kế: \"{note}\"" : string.Empty;
+        return Request(settings) + extra + "\n" + LayoutRules(settings);
+    }
+
+    // The map on the grid plus the designer's request: Gemini answers with a better layout of key cells.
+    public static string Revise(string[] rows, MapAiAnalysisResult analysis,
+        MapAiGenerationSettings settings, string note)
+    {
+        string request = note.Length > 0 ? $"\"{note}\""
+            : "không có, hãy tự cải thiện map cho đúng độ khó đã chọn";
+        return Describe(rows, analysis, settings) + "\n\n"
+            + $"Người thiết kế muốn SỬA map này. Yêu cầu sửa: {request}\n"
+            + "Mục tiêu sau khi sửa: " + Request(settings) + "\n" + LayoutRules(settings);
+    }
+
+    private static string LayoutRules(MapAiGenerationSettings settings)
+    {
         MapAiPuzzleGoal goal = new MapAiPuzzleGoal(settings.Difficulty, settings.Columns, settings.Rows);
         string cells = MapAiGenerator.UsesPuzzleSearch(settings)
             ? $"1 xuất phát, 1 cổng đích, đúng {settings.TargetCount} cá con và từ {goal.RotatorsNeeded} đến "
               + $"{goal.RotatorsPlaced} xoáy nước gom gần nhau để người chơi phải chọn giẫm hay không"
             : "chỉ 1 xuất phát và 1 cổng đích; để mảng babies và whirlpools rỗng, bộ sinh map tự đặt cá con";
-        string extra = note.Length > 0 ? $"\nGhi chú thêm của người thiết kế: \"{note}\"" : string.Empty;
-        return Request(settings) + extra + "\n"
-            + $"Bảng có {settings.Columns} cột (x từ 0 bên trái) và {settings.Rows} hàng (y từ 0 trên cùng).\n"
+        return $"Bảng có {settings.Columns} cột (x từ 0 bên trái) và {settings.Rows} hàng (y từ 0 trên cùng).\n"
             + $"Hãy đặt các ô chính: {cells}. "
             + "Bộ sinh map sẽ tự xếp ống, đá và ô trống xung quanh, nên chỉ chọn vị trí sao cho lời giải phải "
             + "đi khắp bảng (cả nửa trái lẫn nửa phải), xuất phát và đích xa nhau, có chỗ để bẫy như level 3.\n"
@@ -73,16 +88,21 @@ public static class MapAiAssistantPrompts
 
     public static string Explain(string[] rows, MapAiAnalysisResult analysis, MapAiGenerationSettings settings)
     {
+        return Describe(rows, analysis, settings) + "\n\nGiải thích cho người thiết kế: bản đồ này chơi ra sao, "
+            + "đường giải đi thế nào, người chơi dễ đi sai ở đâu và vì sao, điểm yếu nếu có và một hai gợi ý "
+            + "sửa cụ thể theo toạ độ. Tối đa khoảng 200 chữ, dùng gạch đầu dòng.";
+    }
+
+    // The map and what the analyzer found, as Gemini reads it.
+    private static string Describe(string[] rows, MapAiAnalysisResult analysis, MapAiGenerationSettings settings)
+    {
         StringBuilder prompt = new StringBuilder("Bản đồ (hàng trên cùng trước, toạ độ (cột,hàng) tính từ 0):\n");
         foreach (string row in rows) prompt.AppendLine(row);
         prompt.AppendLine().AppendLine("Kết quả bộ phân tích:");
         prompt.AppendLine($"- Chơi được: {(analysis.IsValid && analysis.CanComplete ? "có" : "không")}");
         foreach (string issue in analysis.Issues) prompt.AppendLine($"- Lỗi: {issue}");
         if (analysis.CanComplete) AppendSolution(prompt, rows, analysis, settings);
-        prompt.AppendLine().Append("Giải thích cho người thiết kế: bản đồ này chơi ra sao, đường giải đi thế nào, "
-            + "người chơi dễ đi sai ở đâu và vì sao, điểm yếu nếu có và một hai gợi ý sửa cụ thể theo toạ độ. "
-            + "Tối đa khoảng 200 chữ, dùng gạch đầu dòng.");
-        return prompt.ToString();
+        return prompt.ToString().TrimEnd();
     }
 
     private static void AppendSolution(StringBuilder prompt, string[] rows, MapAiAnalysisResult analysis,

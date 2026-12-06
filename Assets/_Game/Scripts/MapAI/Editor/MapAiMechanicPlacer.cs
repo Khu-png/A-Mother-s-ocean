@@ -2,10 +2,9 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Adds the optional mechanics to a decorated map, all along the main route so it stays
-// solvable: cave pairs first, then current tiles, then ice on some of the babies.
+// solvable: cave pairs first, then current tiles, then ice on the babies.
 public static class MapAiMechanicPlacer
 {
-    private const int TARGETS_FOR_SECOND_ICE = 4;
     private const int HIGHEST_ICE = 9;
 
     public static bool Apply(char[,] cells, List<Vector2Int> path, MapAiMapData current,
@@ -23,7 +22,7 @@ public static class MapAiMechanicPlacer
             issue = "Không đặt đủ số ô dòng chảy trên tuyến chính.";
             return false;
         }
-        if (settings.HasIce && !PlaceIce(cells, path, jumped, current, locks, random))
+        if (settings.HasIce && !PlaceIce(cells, path, jumped, current, locks))
         {
             issue = "Không đóng băng được: cần cá con nằm sau một cá con khác trên tuyến (từ 2 cá).";
             return false;
@@ -82,30 +81,25 @@ public static class MapAiMechanicPlacer
         return true;
     }
 
-    // Freezes one baby (two on busy maps) that the route reaches after others: its number is
-    // how many babies the route has already rescued by then.
+    // Freezes every baby the route reaches after the first. A baby's number is how many babies
+    // the route has already rescued by then, so the babies can only be rescued in route order
+    // and the player has to find the way that visits them in that order.
     private static bool PlaceIce(char[,] cells, List<Vector2Int> path, bool[] jumped,
-        MapAiMapData current, bool[] locks, System.Random random)
+        MapAiMapData current, bool[] locks)
     {
-        List<Vector2Int> options = new List<Vector2Int>();
         int rescued = 0;
+        int frozen = 0;
         for (int i = 1; i < path.Count - 1; i++)
         {
             if (jumped[i] || !MapCode.IsTarget(cells[path[i].x, path[i].y])) continue;
             if (rescued > 0 && IsFree(cells, path[i], 'T', current, locks))
-                options.Add(new Vector2Int(i, Mathf.Min(rescued, HIGHEST_ICE)));
+            {
+                cells[path[i].x, path[i].y] = (char)('0' + Mathf.Min(rescued, HIGHEST_ICE));
+                frozen++;
+            }
             rescued++;
         }
-        if (options.Count == 0) return false;
-        int wanted = rescued >= TARGETS_FOR_SECOND_ICE ? 2 : 1;
-        for (int frozen = 0; frozen < wanted && options.Count > 0; frozen++)
-        {
-            int choice = random.Next(options.Count);
-            Vector2Int cell = path[options[choice].x];
-            cells[cell.x, cell.y] = (char)('0' + options[choice].y);
-            options.RemoveAt(choice);
-        }
-        return true;
+        return frozen > 0;
     }
 
     private static bool IsFree(char[,] cells, Vector2Int cell, char expected,
