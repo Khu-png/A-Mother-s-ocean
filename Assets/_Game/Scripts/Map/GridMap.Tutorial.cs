@@ -82,7 +82,15 @@ public partial class GridMap
         return TileFocus(tiles[cell], iceCovers[cell].DisplaySprite, Color.white, 0f);
     }
 
+    // Both tunnel pages show one pair: the nearest entrance, then the exit of its colour.
     private TutorialFocusData TunnelFocus(bool entrance)
+    {
+        Vector2Int cell = NearestTunnelEntrance();
+        if (!entrance) cell = tunnelExits[tunnels[cell].Pair];
+        return TileFocus(tiles[cell], tunnels[cell].FocusSprite, Color.white, 0f);
+    }
+
+    private Vector2Int NearestTunnelEntrance()
     {
         bool found = false;
         Vector2Int nearest = default;
@@ -90,13 +98,13 @@ public partial class GridMap
         foreach (KeyValuePair<Vector2Int, TunnelTile> pair in tunnels)
         {
             int distance = (pair.Key - playerCell).sqrMagnitude;
-            if (pair.Value.IsEntrance != entrance || distance >= nearestDistance) continue;
+            if (!pair.Value.IsEntrance || distance >= nearestDistance) continue;
             nearest = pair.Key;
             nearestDistance = distance;
             found = true;
         }
         if (!found) throw GameErrors.Create(GameError.TutorialTunnelMissing, "Level tutorial cần có ít nhất một ô đường hầm.");
-        return TileFocus(tiles[nearest], tunnels[nearest].FocusSprite, Color.white, 0f);
+        return nearest;
     }
 
     private TutorialFocusData TileFocus(MapTile tile, Sprite sprite, Color color, float rotationDegrees)

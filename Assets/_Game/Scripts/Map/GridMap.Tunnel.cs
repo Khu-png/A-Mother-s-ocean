@@ -136,12 +136,15 @@ public partial class GridMap
         return tunnels.TryGetValue(playerCell, out TunnelTile tunnel) && tunnel.IsEntrance;
     }
 
-    // Right after coming out, pressing the way opposite to how the entrance was entered rewinds.
+    // Right after coming out, pressing the way opposite to how the entrance was entered rewinds,
+    // unless open water lies that way: swimming on always wins. Backing up onto the exit from
+    // there still rewinds through the cave.
     private bool TryTunnelUndo(Vector2Int direction)
     {
         if (!IsOnTunnelExit()) return false;
         Vector2Int entrance = currentRoute[currentRoute.Count - 2];
         if (direction != currentRoute[currentRoute.Count - 3] - entrance) return false;
+        if (CanSlideTo(playerCell + direction, direction)) return false;
         autoMoveRoutine = StartCoroutine(RewindAlongCurrent());
         return true;
     }

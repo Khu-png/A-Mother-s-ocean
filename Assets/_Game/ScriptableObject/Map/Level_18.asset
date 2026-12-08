@@ -13,10 +13,10 @@ MonoBehaviour:
   m_Name: Level_18
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   mapRows:
-  - ..TXSv
-  - .TBX..
-  - ^.TFE<
-  - .E<v.X
-  - ..C.<X
+  - x.>T.F
+  - ....^X
+  - TXX^.T
+  - .>.aX^
+  - T.XbSw
   grantsGiftChest: 0
   timeLimitSeconds: 120

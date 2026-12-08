@@ -9433,6 +9433,8 @@ MonoBehaviour:
   - {fileID: 8275857973849134470}
   - {fileID: 930000001}
   - {fileID: 900000001}
+  - {fileID: 970000071}
+  - {fileID: 970000051}
   popups: []
   levelText: {fileID: 7432814482892116052}
   timerText: {fileID: 930000033}

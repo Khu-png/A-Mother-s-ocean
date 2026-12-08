@@ -13,11 +13,12 @@ MonoBehaviour:
   m_Name: Level_23
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   mapRows:
-  - bXw.T.
-  - TXXT-.
-  - C..BFX
-  - ....CT
-  - .|X|x.
-  - S.a.XX
+  - 3....
+  - '>FXX.'
+  - X.>.2
+  - ..X..
+  - .>vv1
+  - TX...
+  - ..<.S
   grantsGiftChest: 0
   timeLimitSeconds: 120
