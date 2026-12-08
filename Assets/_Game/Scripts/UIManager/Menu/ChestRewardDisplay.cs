@@ -26,10 +26,9 @@ public sealed class ChestRewardDisplay : MonoBehaviour
         popped = new bool[slots.Length];
         for (int i = 0; i < count; i++)
         {
-            icons[i].sprite = rewards[i].Kind == ChestRewardKind.Heart
-                ? catalog.HeartIcon
-                : catalog.GetPowerUp(rewards[i].PowerUp).Icon;
-            amounts[i].text = $"x{rewards[i].Amount}";
+            icons[i].sprite = IconFor(rewards[i], catalog);
+            amounts[i].text = rewards[i].Kind == ChestRewardKind.Coin
+                ? $"+{rewards[i].Amount}" : $"x{rewards[i].Amount}";
         }
         Animate(-1f, Vector2.zero);
     }
@@ -50,6 +49,13 @@ public sealed class ChestRewardDisplay : MonoBehaviour
             slots[i].localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(secondsSinceOpen * 6f + i) * 5f * progress);
             if (progress > 0f && !popped[i]) Pop(i);
         }
+    }
+
+    private static Sprite IconFor(ChestReward reward, MenuCatalog catalog)
+    {
+        if (reward.Kind == ChestRewardKind.Heart) return catalog.HeartIcon;
+        return reward.Kind == ChestRewardKind.Coin
+            ? catalog.CoinIcon : catalog.GetPowerUp(reward.PowerUp).Icon;
     }
 
     // Each reward pops with a sound that climbs with the one before it.

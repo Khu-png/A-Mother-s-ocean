@@ -185,11 +185,20 @@ public static class MenuPlayerProgress
             case ChestRewardKind.Heart:
                 HeartRegen.Set(Lives + reward.Amount);
                 break;
+            case ChestRewardKind.Coin:
+                PlayerPrefs.SetInt(CoinsKey, Coins + reward.Amount);
+                break;
             default:
                 PlayerPrefs.SetInt(OwnedSkinKey(reward.SkinId), 1);
                 PlayerPrefs.SetInt(NEW_SKIN_KEY, 1);
                 break;
         }
+    }
+
+    public static void GrantPowerUp(MenuPowerUpId id, int amount)
+    {
+        AddPowerUp(id, amount);
+        PlayerPrefs.Save();
     }
 
     private static void AddPowerUp(MenuPowerUpId id, int amount)
@@ -203,7 +212,10 @@ public static class MenuPlayerProgress
     {
         foreach (MenuSkinOffer skin in catalog.Skins) PlayerPrefs.DeleteKey(OwnedSkinKey(skin.Id));
         foreach (MenuPowerUpId id in Enum.GetValues(typeof(MenuPowerUpId)))
+        {
             PlayerPrefs.DeleteKey(POWER_UP_PREFIX + id);
+            PowerUpUnlocks.Forget(id);
+        }
         PlayerPrefs.DeleteKey(EQUIPPED_SKIN_KEY);
         PlayerPrefs.DeleteKey(NEW_SKIN_KEY);
         Initialize(catalog.DefaultSkinId);

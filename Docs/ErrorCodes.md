@@ -24,7 +24,7 @@ Với mọi lỗi, nếu game bị kẹt thì bấm **MAIN MENU** trên popup.
 | E106 | Thiếu cấu hình độ khó | `LevelDifficultyConfig` không có tier cho độ khó của level | Thắng xong không hiện được màn Win | Thêm đủ tier Easy, Hard, Super Hard |
 | E111 | Loại tutorial không hợp lệ | Thêm loại focus mới mà code chưa xử lý | Tutorial không chạy | Bổ sung trường hợp đó trong `GridMap.Tutorial` |
 | E112 | Tutorial thiếu cá con | Level 1 có trang tutorial về cá con nhưng map không có cá con (`T`) | Tutorial hoặc level bị kẹt | Thêm cá con vào map |
-| E113 | Tutorial thiếu hang | Level 11 cần cửa vào `a`–`d` và cửa ra `w`–`z` | Tutorial hoặc level bị kẹt | Thêm cặp hang, hoặc đổi `GameplayIntroPages` |
+| E113 | Tutorial thiếu hang | Level 12 cần cửa vào `a`–`d` và cửa ra `w`–`z` | Tutorial hoặc level bị kẹt | Thêm cặp hang, hoặc đổi `GameplayIntroPages` |
 | E114 | Tutorial thiếu ô cần chỉ | Level 2 cần đá; 3 cần ống một chiều và xoáy nước; 8 cần băng; 9 cần dòng chảy | Tutorial hoặc level bị kẹt | Thêm ô đó vào map, hoặc đổi `GameplayIntroPages`. Tên ô thiếu ghi trong log |
 | E121 | Búa đập sai ô | Búa nhắm vào ô không còn là đá | Búa không phá được, nút power-up có thể kẹt | Lỗi code: xem lại `GridMap.PowerUps` |
 | E122 | Chọn ô ngẫu nhiên từ danh sách rỗng | Hiệu ứng bong bóng gọi khi không còn ô phù hợp | Mất hiệu ứng, có thể kẹt nước đi | Lỗi code: xem lại `GridMap.Feedback` và `GridMap.Tunnel` |

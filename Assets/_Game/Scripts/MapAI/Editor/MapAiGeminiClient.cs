@@ -78,6 +78,8 @@ public static class MapAiGeminiClient
             ? JsonUtility.FromJson<MapAiGeminiResponse>(body) : new MapAiGeminiResponse();
         if (!success)
         {
+            // The Console keeps the full answer, with the time, for checking repeated failures.
+            Debug.LogWarning($"Gemini ({Model}) lỗi {code}: {response.error.message}");
             onError(offline ? "Không kết nối được tới Gemini. Kiểm tra Internet rồi thử lại."
                 : DescribeError(code, response.error));
             return;
@@ -95,7 +97,8 @@ public static class MapAiGeminiClient
             return $"Khoá API Gemini không dùng được (sai, hết hạn hoặc bị khoá). Hãy tạo khoá mới ở {KEY_PAGE}.";
         if (code == 404) return $"Gemini không có model \"{Model}\". Hãy sửa tên model.";
         if (code == 429) return "Đã hết lượt miễn phí của Gemini lúc này. Đợi vài phút (hoặc tới ngày mai) rồi thử lại.";
-        if (code >= 500) return "Máy chủ Gemini đang bận hoặc lỗi. Thử lại sau ít phút.";
+        if (code >= 500)
+            return $"Máy chủ Gemini đang bận hoặc lỗi ({code}: {error.message}). Thử lại sau ít phút.";
         return $"Gemini báo lỗi {code}: {error.message}";
     }
 }

@@ -46,7 +46,7 @@ public sealed class MenuGiftPage : MonoBehaviour
 
     private void OpenGift()
     {
-        List<ChestReward> rewards = catalog.ChestLoot.Roll(catalog.Skins);
+        List<ChestReward> rewards = catalog.ChestLoot.Roll(catalog);
         MenuPlayerProgress.OpenChest(rewards);
         StartCoroutine(PlayOpening(rewards));
     }

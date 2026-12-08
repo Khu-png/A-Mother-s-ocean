@@ -15,6 +15,7 @@ public class Gameplay : UICanvas
     [SerializeField] private GameplayLifeWarning lifeWarning;
     [SerializeField] private GameplayTimeWarning timeWarning;
     [SerializeField] private LevelIntroBanner introBanner;
+    [SerializeField] private PowerUpUnlockPopup unlockPopup;
     [Header("Target Counter")]
     [SerializeField] private RectTransform targetCounterTransform;
     [SerializeField] private TextMeshProUGUI targetCounterText;
@@ -86,6 +87,7 @@ public class Gameplay : UICanvas
         foreach (GameObject element in winHiddenElements) element.SetActive(false);
         tutorialController.Hide();
         introBanner.Hide();
+        unlockPopup.Hide();
         timeWarning.Hide();
     }
 
@@ -106,12 +108,25 @@ public class Gameplay : UICanvas
         if (difficulty == LevelDifficulty.Easy || levelManager.HasPlayerMoved)
         {
             introBanner.Hide();
-            tutorialController.Refresh();
+            ShowIntroPages();
             return;
         }
         tutorialController.Hide();
         levelManager.CurrentLevel.SetTutorialLock(true);
-        introBanner.Play(difficulty, tutorialController.Refresh);
+        introBanner.Play(difficulty, ShowIntroPages);
+    }
+
+    // A newly opened power-up is introduced first; the level's tutorial pages follow it.
+    private void ShowIntroPages()
+    {
+        unlockPopup.Hide();
+        tutorialController.Hide();
+        if (unlockPopup.TryShow(tutorialController.Refresh))
+        {
+            levelManager.CurrentLevel.SetTutorialLock(true);
+            return;
+        }
+        tutorialController.Refresh();
     }
 
     private void InitializeTargetCounter()
@@ -177,6 +192,11 @@ public class Gameplay : UICanvas
 
     public override void BackKey()
     {
+        if (unlockPopup.IsVisible)
+        {
+            unlockPopup.OnClickTry();
+            return;
+        }
         if (lifeWarning.IsVisible)
         {
             OnClickCancelRestart();

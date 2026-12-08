@@ -7,6 +7,7 @@ public sealed class LevelJumpWindow : EditorWindow
 {
     private const string MENU = "Tools/A Mother's Ocean/Cheats/Jump To Level...";
     private const string LEVEL_FOLDER = "Assets/_Game/ScriptableObject/Map";
+    private const string CATALOG_PATH = "Assets/_Game/ScriptableObject/Data/MenuCatalog.asset";
     [SerializeField] private int target = 1;
 
     [MenuItem(MENU)]
@@ -30,12 +31,21 @@ public sealed class LevelJumpWindow : EditorWindow
     }
 
     // Level numbers before the target count as beaten, and any later progress is forgotten,
-    // so Play leads to exactly this level. Coins, skins and chests stay as they are.
+    // so Play leads to exactly this level. Power-ups that open at this level or later are
+    // introduced again. Coins, skins, chests and owned power-ups stay as they are.
     private static void Jump(int level)
     {
         PlayerPrefs.SetInt(LevelManager.CurrentLevelKey, level);
         MenuPlayerProgress.ForgetCompletedLevels();
+        ForgetIntroductions(level);
         PlayerPrefs.Save();
         Debug.Log($"Saved level set to {level}. Press Play to start from it.");
+    }
+
+    private static void ForgetIntroductions(int level)
+    {
+        MenuCatalog catalog = AssetDatabase.LoadAssetAtPath<MenuCatalog>(CATALOG_PATH);
+        foreach (MenuPowerUpOffer offer in catalog.PowerUps)
+            if (offer.UnlockLevel >= level) PowerUpUnlocks.Forget(offer.Id);
     }
 }

@@ -18,9 +18,10 @@ public static class GameplayIntroPages
     public const int MOVE_LEVEL = 1;
     public const int ROCKS_LEVEL = 2;
     public const int PIPES_LEVEL = 3;
+    public const int WHIRLPOOL_LEVEL = 4;
     public const int ICE_LEVEL = 8;
     public const int CURRENT_LEVEL = 9;
-    public const int TUNNEL_LEVEL = 11;
+    public const int TUNNEL_LEVEL = 12;
     private const string NEXT = "\n<size=55%>Tap or swipe to continue</size>";
     private const string START = "\n<size=55%>Tap or swipe to start</size>";
 
@@ -43,7 +44,11 @@ public static class GameplayIntroPages
             case PIPES_LEVEL:
                 return new[]
                 {
-                    new TutorialPage("Pipes only let you pass one way!" + NEXT, TutorialFocusKind.OneWay),
+                    new TutorialPage("Pipes only let you pass one way!" + START, TutorialFocusKind.OneWay)
+                };
+            case WHIRLPOOL_LEVEL:
+                return new[]
+                {
                     new TutorialPage("Step on a whirlpool to turn every pipe!" + START, TutorialFocusKind.Whirlpool)
                 };
             case ICE_LEVEL:

@@ -25,14 +25,6 @@ public struct MapAiRotationMetrics
 
 public static class MapAiRotationPuzzle
 {
-    private const int SPARE_ROTATOR_BONUS = 6;
-    private const int DECOY_ROUTE_BONUS = 3;
-    private const int DECOY_ROUTES_COUNTED = 3;
-    // Level 3 has three rotator choices on every solution; that is what makes it a puzzle.
-    private const int ROTATOR_CHOICE_BONUS = 5;
-    private const int ROTATOR_CHOICES_COUNTED = 4;
-    private const int FILLER_SPECIAL_PENALTY = 4;
-
     public static MapAiRotationMetrics Measure(string[] rows, MapAiSearchBudget budget,
         MapAiDifficulty difficulty, MapAiAnalysisResult analysis)
     {
@@ -63,16 +55,6 @@ public static class MapAiRotationPuzzle
             if (!realRoutes.Contains(string.Join(";", route))) metrics.DecoyRoutes++;
         }
         return metrics;
-    }
-
-    // Extra points for a rotation puzzle that tricks: spare rotators that can be stepped on
-    // wrongly, and routes that look right until the pipes turn.
-    public static int Bonus(MapAiRotationMetrics metrics)
-    {
-        int bonus = metrics.RotatorCount > metrics.RotatorsOnRouteMax ? SPARE_ROTATOR_BONUS : 0;
-        return bonus + Mathf.Min(metrics.DecoyRoutes, DECOY_ROUTES_COUNTED) * DECOY_ROUTE_BONUS
-            + Mathf.Min(metrics.RotatorChoices, ROTATOR_CHOICES_COUNTED) * ROTATOR_CHOICE_BONUS
-            - metrics.FillerSpecials * FILLER_SPECIAL_PENALTY;
     }
 
     private static int CountRotators(MapAiMapData map, List<Vector2Int> route)

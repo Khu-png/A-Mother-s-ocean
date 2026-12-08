@@ -19,4 +19,4 @@ MonoBehaviour:
   - .XXX..
   - .T..T.
   grantsGiftChest: 0
-  timeLimitSeconds: 120
+  timeLimitSeconds: 90

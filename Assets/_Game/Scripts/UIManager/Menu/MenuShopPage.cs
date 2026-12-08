@@ -7,6 +7,7 @@ using UnityEngine.UI;
 [Serializable]
 public sealed class MenuPowerUpOfferView
 {
+    private static readonly Color LOCKED_TINT = new Color(0.4f, 0.45f, 0.5f, 1f);
     [SerializeField] private TMP_Text quantity;
     [SerializeField] private TMP_Text price;
     [SerializeField] private TMP_Text buttonLabel;
@@ -20,9 +21,12 @@ public sealed class MenuPowerUpOfferView
     {
         quantity.text = $"x{offer.Amount}";
         price.text = offer.Price.ToString();
+        bool unlocked = PowerUpUnlocks.IsUnlocked(offer);
+        icon.color = unlocked ? Color.white : LOCKED_TINT;
         // Stays tappable without enough coins so the tap can explain the shortage.
-        buyButton.interactable = purchasesEnabled;
-        buttonLabel.text = purchasesEnabled ? "Buy" : "Unavailable";
+        buyButton.interactable = purchasesEnabled && unlocked;
+        buttonLabel.text = !unlocked ? $"Level {offer.UnlockLevel}"
+            : purchasesEnabled ? "Buy" : "Unavailable";
     }
 
     public void DisplayLife(int lifePrice, bool purchasesEnabled, int lives)
@@ -206,7 +210,8 @@ public sealed class MenuShopPage : MonoBehaviour
     {
         for (int i = 0; i < catalog.PowerUps.Length; i++)
         {
-            if (MenuPlayerProgress.Coins >= catalog.PowerUps[i].Price) return true;
+            if (PowerUpUnlocks.IsUnlocked(catalog.PowerUps[i])
+                && MenuPlayerProgress.Coins >= catalog.PowerUps[i].Price) return true;
         }
         if (MenuPlayerProgress.Lives < MenuPlayerProgress.MaxLives
             && MenuPlayerProgress.Coins >= catalog.HeartPrice) return true;

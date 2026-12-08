@@ -155,6 +155,7 @@ public sealed class Mainmenu : UICanvas
     // A chest can give hearts, power-ups or a new skin.
     private void RefreshAfterChest()
     {
+        RefreshCoins();
         RefreshHearts();
         shopPage.Refresh();
         skinPage.Refresh();

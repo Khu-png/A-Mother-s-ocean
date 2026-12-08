@@ -13,9 +13,10 @@ MonoBehaviour:
   m_Name: Level_3
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   mapRows:
-  - F|T|E.
-  - .SAO-.
-  - XOTOTX
-  - .XOT-.
-  - ..XO..
-  timeLimitSeconds: 120
+  - .XT.T.
+  - .S.X..
+  - T.C.TA
+  - C.X...
+  - .C..CF
+  grantsGiftChest: 0
+  timeLimitSeconds: 90

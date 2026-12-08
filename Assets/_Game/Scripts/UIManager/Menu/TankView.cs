@@ -18,16 +18,14 @@ public sealed class TankView : MonoBehaviour
     [SerializeField, Min(0.1f)] private float toastSeconds = 1.8f;
     private const float REFRESH_SECONDS = 0.5f;
     private readonly List<Vector3> sources = new List<Vector3>();
-    private RectTransform coinTarget;
     private Action<int> showWallet;
     private float nextRefresh;
     private float toastStart = float.NegativeInfinity;
     private int shown;
 
-    // The coin bar lives outside this page, so the menu hands it over.
-    public void Connect(RectTransform walletTarget, Action<int> wallet)
+    // The coin bar lives outside this page, so the menu hands over how to update it.
+    public void Connect(Action<int> wallet)
     {
-        coinTarget = walletTarget;
         showWallet = wallet;
     }
 
@@ -99,7 +97,7 @@ public sealed class TankView : MonoBehaviour
         if (collected == 0) return;
         sources.Clear();
         for (int i = 0; i < shown; i++) sources.Add(fish[i].WorldPosition);
-        coinFlight.Play(sources, coinTarget, collected, walletBefore, showWallet);
+        coinFlight.Play(sources, collected, walletBefore, showWallet);
         Refresh();
     }
 }

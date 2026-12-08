@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,8 +9,8 @@ public sealed class GameplayPowerUps : MonoBehaviour
     private const float HAMMER_DIM_ALPHA = 0.82f;
     [SerializeField] private Button freezeButton;
     [SerializeField] private Button hammerButton;
-    [SerializeField] private TMP_Text freezeCountText;
-    [SerializeField] private TMP_Text hammerCountText;
+    [SerializeField] private PowerUpSlot freezeSlot;
+    [SerializeField] private PowerUpSlot hammerSlot;
     [SerializeField] private RectTransform uiRoot;
     [SerializeField] private RectTransform freezeIconHome;
     [SerializeField] private RectTransform freezeIcon;
@@ -23,7 +22,6 @@ public sealed class GameplayPowerUps : MonoBehaviour
     [SerializeField] private HammerImpactGraphic hammerImpactGraphic;
     [SerializeField] private CanvasGroup hammerSelectionDim;
     [SerializeField] private HammerSelectionOverlayGraphic hammerSelectionOverlay;
-    [SerializeField] private PowerUpNotice notice;
     private readonly List<Vector2> hammerTargetPositions = new();
     private PowerUpIconMotion.HomeState freezeHomeState;
     private PowerUpIconMotion.HomeState hammerHomeState;
@@ -68,6 +66,20 @@ public sealed class GameplayPowerUps : MonoBehaviour
             RefreshButtons();
         }
         UpdateHammerSelectionDim();
+        ClearFrostWhenLevelEnds();
+    }
+
+    // The freeze clock stops with the level, so its frost has to be cleared here.
+    private void ClearFrostWhenLevelEnds()
+    {
+        if (!GameManager.IsState(GameState.Win) && !GameManager.IsState(GameState.Lose)) return;
+        if (freezeIntroRoutine != null)
+        {
+            StopCoroutine(freezeIntroRoutine);
+            freezeIntroRoutine = null;
+            RestoreFreezeIcon();
+        }
+        if (freezeVisualActive) OnFreezeEnded();
     }
 
     void OnDisable()
@@ -92,8 +104,8 @@ public sealed class GameplayPowerUps : MonoBehaviour
     public void OnClickFreeze()
     {
         SoundManager.Ins.PlayButtonSound();
-        if (OfferIfEmpty(MenuPowerUpId.Freeze, freezeButton, "No freezes left!")) return;
-        if (LevelManager.Ins.IsTimeFrozen) ShowNotice(freezeButton, "Time is already frozen");
+        if (freezeSlot.TryExplain("No freezes left!", RefreshButtons)) return;
+        if (LevelManager.Ins.IsTimeFrozen) freezeSlot.ShowNotice("Time is already frozen");
         if (!LevelManager.Ins.CanActivateFreeze()) return;
         SoundManager.Ins.PlaySound(GameConstants.FREEZE_SOUND);
         DisableButtons();
@@ -103,8 +115,8 @@ public sealed class GameplayPowerUps : MonoBehaviour
     public void OnClickHammer()
     {
         SoundManager.Ins.PlayButtonSound();
-        if (OfferIfEmpty(MenuPowerUpId.Hammer, hammerButton, "No hammers left!")) return;
-        if (!LevelManager.Ins.CurrentLevel.HasBlocks) ShowNotice(hammerButton, "No blocks to smash");
+        if (hammerSlot.TryExplain("No hammers left!", RefreshButtons)) return;
+        if (!LevelManager.Ins.CurrentLevel.HasBlocks) hammerSlot.ShowNotice("No blocks to smash");
         if (!LevelManager.Ins.BeginHammerSelection()) return;
         hammerSelecting = true;
         ShowHammerTargets();
@@ -208,23 +220,8 @@ public sealed class GameplayPowerUps : MonoBehaviour
 
     private void RefreshCounts()
     {
-        freezeCountText.text = PowerUpCounts.Label(MenuPowerUpId.Freeze);
-        hammerCountText.text = PowerUpCounts.Label(MenuPowerUpId.Hammer);
-    }
-
-    private void ShowNotice(Button button, string message)
-    {
-        notice.Show((RectTransform)button.transform, message);
-    }
-
-    // An empty power-up offers the shop's pack; the notice stays when the shop is closed.
-    private bool OfferIfEmpty(MenuPowerUpId id, Button button, string emptyMessage)
-    {
-        if (PowerUpCounts.CanUse(id)) return false;
-        Gameplay gameplay = UIManager.Ins.GetUI<Gameplay>();
-        Sprite icon = id == MenuPowerUpId.Hammer ? hammerIconImage.sprite : freezeIconImage.sprite;
-        if (!gameplay.TryOfferPowerUp(id, icon, RefreshButtons)) ShowNotice(button, emptyMessage);
-        return true;
+        freezeSlot.Refresh();
+        hammerSlot.Refresh();
     }
 
     private void RestoreIcons()

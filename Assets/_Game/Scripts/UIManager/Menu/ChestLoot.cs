@@ -6,7 +6,8 @@ public enum ChestRewardKind
 {
     PowerUp = 0,
     Heart = 1,
-    Skin = 2
+    Skin = 2,
+    Coin = 3
 }
 
 public readonly struct ChestReward
@@ -28,7 +29,7 @@ public readonly struct ChestReward
 [Serializable]
 public sealed class ChestLootEntry
 {
-    [Tooltip("PowerUp or Heart. Skins are rolled separately.")]
+    [Tooltip("PowerUp, Heart or Coin. Skins are rolled separately.")]
     [SerializeField] private ChestRewardKind kind;
     [SerializeField] private MenuPowerUpId powerUp = MenuPowerUpId.Hammer;
     [SerializeField, Min(0.01f)] private float weight = 1f;
@@ -43,8 +44,8 @@ public sealed class ChestLootEntry
 }
 
 // What a gift chest can hold. A skin is rare and never one the player already has; otherwise
-// the chest gives at least one power-up, perhaps with more power-ups or hearts. Full hearts
-// get no more, and never more than there is room for.
+// the chest gives at least one thing, each pick drawn by weight from unlocked power-ups,
+// hearts and coins. Full hearts get no more, and never more than there is room for.
 [Serializable]
 public sealed class ChestLootTable
 {
@@ -55,18 +56,18 @@ public sealed class ChestLootTable
 
     public int MaxRewards => maxRewards;
 
-    public List<ChestReward> Roll(MenuSkinOffer[] skins)
+    public List<ChestReward> Roll(MenuCatalog catalog)
     {
         List<ChestReward> rewards = new List<ChestReward>();
-        if (TryRollSkin(skins, rewards)) return rewards;
+        if (TryRollSkin(catalog.Skins, rewards)) return rewards;
         int heartRoom = MenuPlayerProgress.MaxLives - MenuPlayerProgress.Lives;
-        List<ChestLootEntry> pool = new List<ChestLootEntry>(entries);
+        List<ChestLootEntry> pool = UnlockedEntries(catalog);
         int count = UnityEngine.Random.Range(minRewards, maxRewards + 1);
         for (int i = 0; i < count; i++)
         {
-            // The first pick is always a power-up, so no chest is ever empty. Hearts only
-            // join the later picks, and only while there is room for them.
-            ChestLootEntry entry = PickWeighted(pool, i > 0 && heartRoom > 0);
+            // Hearts only join while there is room for them.
+            ChestLootEntry entry = PickWeighted(pool,
+                option => option.Kind != ChestRewardKind.Heart || heartRoom > 0);
             if (entry == null) break;
             pool.Remove(entry);
             int amount = UnityEngine.Random.Range(entry.MinAmount, entry.MaxAmount + 1);
@@ -77,8 +78,14 @@ public sealed class ChestLootTable
             }
             rewards.Add(new ChestReward(entry.Kind, entry.PowerUp, amount, null));
         }
-        if (rewards.Count == 0) throw GameErrors.Create(GameError.ChestLootEmpty, "The chest loot table needs a power-up entry.");
+        if (rewards.Count == 0) throw GameErrors.Create(GameError.ChestLootEmpty, "The chest loot table needs a power-up or coin entry.");
         return rewards;
+    }
+
+    private List<ChestLootEntry> UnlockedEntries(MenuCatalog catalog)
+    {
+        return new List<ChestLootEntry>(entries).FindAll(entry => entry.Kind != ChestRewardKind.PowerUp
+            || PowerUpUnlocks.IsUnlocked(catalog.GetPowerUp(entry.PowerUp)));
     }
 
     private bool TryRollSkin(MenuSkinOffer[] skins, List<ChestReward> rewards)
@@ -94,27 +101,22 @@ public sealed class ChestLootTable
         return true;
     }
 
-    private static ChestLootEntry PickWeighted(List<ChestLootEntry> pool, bool heartsAllowed)
+    private static ChestLootEntry PickWeighted(List<ChestLootEntry> pool, Predicate<ChestLootEntry> allowed)
     {
         float total = 0f;
         for (int i = 0; i < pool.Count; i++)
         {
-            if (IsEligible(pool[i], heartsAllowed)) total += pool[i].Weight;
+            if (allowed(pool[i])) total += pool[i].Weight;
         }
         float threshold = UnityEngine.Random.value * total;
         ChestLootEntry last = null;
         for (int i = 0; i < pool.Count; i++)
         {
-            if (!IsEligible(pool[i], heartsAllowed)) continue;
+            if (!allowed(pool[i])) continue;
             last = pool[i];
             threshold -= last.Weight;
             if (threshold <= 0f) return last;
         }
         return last;
-    }
-
-    private static bool IsEligible(ChestLootEntry entry, bool heartsAllowed)
-    {
-        return entry.Kind == ChestRewardKind.PowerUp || heartsAllowed;
     }
 }

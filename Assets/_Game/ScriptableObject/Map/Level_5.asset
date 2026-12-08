@@ -13,10 +13,9 @@ MonoBehaviour:
   m_Name: Level_5
   m_EditorClassIdentifier: Assembly-CSharp::LevelData
   mapRows:
-  - .XT.T.
-  - .S.X..
-  - T.C.TA
-  - C.X...
-  - .C..CF
-  grantsGiftChest: 0
+  - F|T|E.
+  - .SAO-.
+  - XOTOTX
+  - .XOT-.
+  - ..XO..
   timeLimitSeconds: 120

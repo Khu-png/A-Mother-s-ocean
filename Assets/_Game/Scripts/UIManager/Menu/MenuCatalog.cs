@@ -33,8 +33,12 @@ public sealed class MenuPowerUpOffer
     [SerializeField, Min(1)] private int amount = 1;
     [SerializeField, Min(0)] private int price;
     [SerializeField] private Sprite icon;
+    [SerializeField, Min(1)] private int unlockLevel = 1;
+    [SerializeField, Min(0)] private int freeOnUnlock = 2;
 
     public MenuPowerUpId Id => id;
+    public int UnlockLevel => unlockLevel;
+    public int FreeOnUnlock => freeOnUnlock;
     public int Amount => amount;
     public int Price => price;
     public Sprite Icon => icon;
@@ -50,6 +54,7 @@ public sealed class MenuCatalog : ScriptableObject
     [SerializeField, Min(0)] private int heartPrice = 250;
     [SerializeField] private Sprite heartIcon;
     [SerializeField] private ChestLootTable chestLoot;
+    [SerializeField] private Sprite coinIcon;
 
     public bool PurchasesEnabled => purchasesEnabled;
     public bool GiftRewardsEnabled => giftRewardsEnabled;
@@ -57,6 +62,7 @@ public sealed class MenuCatalog : ScriptableObject
     public MenuPowerUpOffer[] PowerUps => powerUps;
     public int HeartPrice => heartPrice;
     public Sprite HeartIcon => heartIcon;
+    public Sprite CoinIcon => coinIcon;
     public ChestLootTable ChestLoot => chestLoot;
     public string DefaultSkinId => skins[0].Id;
     public MenuPowerUpOffer GetPowerUp(MenuPowerUpId id)

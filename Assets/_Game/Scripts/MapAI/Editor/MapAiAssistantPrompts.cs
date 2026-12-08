@@ -56,7 +56,7 @@ public static class MapAiAssistantPrompts
         return $"Bảng có {settings.Columns} cột (x từ 0 bên trái) và {settings.Rows} hàng (y từ 0 trên cùng).\n"
             + $"Hãy đặt các ô chính: {cells}. "
             + "Bộ sinh map sẽ tự xếp ống, đá và ô trống xung quanh, nên chỉ chọn vị trí sao cho lời giải phải "
-            + "đi khắp bảng (cả nửa trái lẫn nửa phải), xuất phát và đích xa nhau, có chỗ để bẫy như level 3.\n"
+            + "đi khắp bảng (cả nửa trái lẫn nửa phải), xuất phát và đích xa nhau, có chỗ để bẫy như level 5.\n"
             + "Thời gian chơi là bội của 30 giây. Level làm tay: Dễ 60-120 giây, Khó 120-180 giây, "
             + "Siêu khó 180-240 giây; bảng to hoặc nhiều cá con thì cho thêm.\n"
             + "Chỉ trả về một đối tượng JSON đúng dạng:\n"

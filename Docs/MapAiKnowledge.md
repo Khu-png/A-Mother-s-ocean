@@ -50,6 +50,9 @@ Hướng "trên, dưới, trái, phải" là hướng trên màn hình.
 
 ## 3. Thế nào là level hay (theo người thiết kế)
 
+**Lưu ý đánh số:** từ 07/12/2026, bản đồ mẫu gọi là "level 3" trong tài liệu này đã chuyển sang
+**level 5** (level 3 giờ là bản đồ chỉ có ống, trước đây là level 5).
+
 Level 3 được chọn là hay nhất, vì nó **lừa người chơi và bắt họ phải đoán nên giẫm bao
 nhiêu ô đổi chiều thì mới ra đường đúng**. Rút ra các nguyên tắc:
 
@@ -279,7 +282,8 @@ Mục tiêu theo cấp:
 | Độ dài lời giải tối thiểu | 35% ô | 45% ô | 50% ô |
 
 Bị phạt: ống hoặc xoáy thừa, lời giải dồn một nửa bàn, điểm độ khó lệch cấp yêu cầu.
-Có băng, hang hoặc dòng chảy thì vẫn dùng bộ đào mê cung cũ.
+Có băng, hang hoặc dòng chảy thì dùng bộ tìm riêng ở mục 10b. Bộ đào mê cung cũ giờ chỉ còn
+làm map không có xoáy, băng, hang, dòng chảy.
 
 Đo 12 bản đồ mỗi cấu hình (ngoài Unity):
 
@@ -292,6 +296,24 @@ Có băng, hang hoặc dòng chảy thì vẫn dùng bộ đào mê cung cũ.
 | Đá cột phải | 66–84% | rải đều, 8–17% |
 | Thời gian một bản | dưới 0,1 giây | 0,65–2,1 giây |
 
+## 10b. Bộ tạo băng, hang, dòng chảy (từ v8)
+
+Cùng cách "thử và sửa dần" (`MapAiMechanicSearch`, `MapAiMechanicGoal`, `MapAiMechanicLimits`):
+đặt đủ S, F, cá con, hang, mũi tên lên bàn, rồi đổi chỗ hai ô, xoay mũi tên hoặc đổi ô trống,
+đá, ống, xoáy; giữ thay đổi nếu bản đồ gần mục tiêu hơn. Có thể kết hợp với ống và xoáy.
+
+| | Dễ | Khó | Siêu khó |
+|---|---|---|---|
+| Điểm độ khó nhắm tới | 34–49 | 52–74 | 76–100 |
+| Số lời giải tối đa | 6 | 3 | 2 |
+| Ngõ cụt tối thiểu | 3 | 6 | 8 |
+
+- Chỉ nhận map mà lời giải ngắn nhất dùng hang, dòng chảy, băng đã chọn; có xoáy thì phải xoay
+  mới giải được. Bị phạt nếu có lời giải bỏ qua ô chức năng, ô chức năng không ai đi tới, mũi tên
+  chỉ vào tường, xuất phát sát đích, hang sát cửa ra của chính nó.
+- Băng: N cá con thì 1 cá thường và băng 1..N-1.
+- Đo ngoài Unity, 6x5: các cấu hình thử đều ra đủ 5 map, thường dưới 2 giây (trong Unity chậm hơn).
+
 ## 11. Trợ lý Gemini trong AI Map Designer
 
 Mục "Trợ lý AI (Gemini)" nằm đầu cột phải. Gemini **đặt bố cục** và **giải thích**; phần còn
@@ -302,9 +324,7 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
   kèm ô ghi chú thêm không bắt buộc) → Gemini trả về toạ độ các ô chính và thời gian → tool đặt
   các ô đó lên lưới, **khoá lại**, rồi bộ sinh xếp phần còn lại và tạo 5 bản mẫu.
   - Map có xoáy nước, không băng/hang/dòng chảy: Gemini đặt xuất phát, đích, cá con, xoáy nước.
-  - Các map khác (bộ đào mê cung): Gemini chỉ đặt xuất phát và đích. Bộ đào mê cung tạo đường
-    dạng cây; cá con khoá sẵn hay rơi vào nhánh cụt, mà luật không cho đi lại ô cũ nên không lấy
-    được, vì vậy cá con để bộ sinh tự đặt lên tuyến chính.
+  - Các map khác: Gemini chỉ đặt xuất phát và đích, cá con và ô chức năng do bộ sinh tìm.
   - Ô Gemini đặt vẫn bị khoá sau đó: bấm "Tạo bản đồ mẫu" để có thêm bản khác trên cùng bố cục;
     bỏ khoá bằng chế độ "Khóa / mở khóa ô".
   - Thời gian luôn là bội của 30 giây, điền vào ô "Thời gian (giây)" khi lưu màn. Mốc theo level
@@ -317,7 +337,7 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
 - **Gemini sửa map này theo ghi chú**: gửi bản đồ đang hiện (lưới hoặc bản xem trước) cùng số
   liệu phân tích, ô ghi chú là yêu cầu sửa (ví dụ "đẩy cá con ra xa đích"), và các ô tick là mục
   tiêu. Gemini trả bố cục ô chính cùng định dạng như "tạo map"; bộ sinh dựng lại phần còn lại
-  rồi phân tích kiểm tra. Map mê cung (băng, hang, dòng chảy) Gemini chỉ đặt lại S và F.
+  rồi phân tích kiểm tra. Map có băng, hang, dòng chảy Gemini chỉ đặt lại S và F.
   Bố cục mới thay lưới hiện tại (có Hoàn tác).
 - Toàn bộ file này được gửi kèm mỗi câu hỏi, nên sửa file này là "dạy" Gemini.
 - Khoá API lưu trong EditorPrefs của máy, không nằm trong project hay bản build. Lấy khoá ở
@@ -331,7 +351,6 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
 - Một level Khó và một level Siêu khó **làm tay** thật để hiệu chỉnh mốc điểm.
 - Thang điểm chưa đo thời gian và tỉ lệ thắng của người chơi thật; khi có dữ liệu chơi
   thật thì dùng chúng để chỉnh lại.
-- Bộ tạo câu đố chưa hỗ trợ băng, hang, dòng chảy.
 - Hạng mục chưa quyết: có đưa số cá con, kích thước lưới và thời gian vào điểm độ khó hay không.
 
 ## Ice baby sharks (digits 1-9)
@@ -343,18 +362,14 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
 - `MapAiMapData.IsFrozenAt` carries the rule; `MapAiPathSearch` applies it in the move
   filter and in the decision-point count. Paint it by hand with the "Cá con băng" brush
   (counter slider 1-9, it is the number written into the cell), or tick "Có cá con đóng băng".
-  The generator then freezes **every baby except the first on the route**, numbered 1, 2, 3...
-  in route order (N babies: one plain, then ice 1 to N-1). The numbers are all different, so
-  the babies can only be rescued in that one order; forcing the order is what makes ice hard.
-  A generated map is only kept when the search actually ran into a sealed baby.
+  The generator then freezes **every baby except one**, numbered 1, 2, 3... (N babies: one
+  plain, then ice 1 to N-1). The numbers are all different, so the babies can only be rescued
+  in one order; forcing the order is what makes ice hard. A generated map is only kept when
+  the search actually ran into a sealed baby. Section 10b describes the search.
 - Hand editing the rescue order: pick the "Cá con băng" brush (no slider). Click the babies
   from the LAST one to rescue down to the first: the numbers count down by themselves from
   (number of babies - 1) to 1, and the last click paints a plain baby. "Làm lại từ đầu" restarts
   the run. The numbers are shown on the grid.
-- Known weakness (measured): the maze builder places the babies along a short tree-shaped
-  route, so ice maps asked as Hard or Super hard mostly score Easy, and 6x5 Super hard often
-  fails the "whole row or column of rock" rule. A puzzle search for ice (numbers fixed on the
-  babies first, then rocks and pipes searched like the whirlpool puzzles) is the planned fix.
 - Level 1 style check: `S.T.1F` is solvable (one solution); `S1.T.F` is not.
 
 ## Current tiles (v > ^ <)
@@ -368,8 +383,8 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
   against a current. Rotator tiles do not turn currents. Backing up never triggers the slide.
 - The solver needs no special case: `MapAiMovementGraph.CanMove` applies the entry and exit
   rules, which leaves a current tile only one possible move, exactly like the forced slide.
-- Generator: "Có dòng chảy" with an arrow count (1-8) turns empty route cells into currents
-  pointing along the route (`MapAiMechanicPlacer`); or paint them with the "Dòng chảy" brushes.
+- Generator: "Có dòng chảy" with an arrow count (1-8) searches positions and directions
+  (section 10b); or paint them with the "Dòng chảy" brushes.
 
 ## Tunnels (a b c d / w x y z)
 
@@ -382,10 +397,8 @@ lại của bản đồ vẫn do bộ sinh xếp và bộ phân tích kiểm tra
   after coming out, pressing the way opposite to how the entrance was entered does the same.
 - Solver: `MapAiPathSearch` lands the path on the exit and marks both cells visited; a decision
   point is not counted on an entrance. `MapAiAnalyzer` reports a pair that lacks one end.
-- Generator: tick "Có hang đá" and pick 1-3 pairs. `MapAiTunnelPlacer` turns stretches of the
-  main route into tunnels (at least two cells skipped, nothing the route needs inside; a cave
-  may replace a route pipe). Use 6x7 or larger for 2-3 pairs: on 6x5 two pairs often fail
-  and three never fit. Maps whose shortest solution uses no cave are rejected.
+- Generator: tick "Có hang đá" and pick 1-3 pairs. Cave positions are searched (section 10b);
+  maps whose shortest solution uses no cave are rejected.
 
 ## Feature limit in the generator
 
