@@ -22,6 +22,7 @@ public sealed class Mainmenu : UICanvas
     [SerializeField] private TMP_Text energyAmountText;
     [SerializeField] private Button playButton;
     [SerializeField] private MenuNewSkinBadge newSkinBadge;
+    [SerializeField] private MenuChestNotice chestNotice;
 
     [Header("Optional Video Background")]
     [SerializeField] private BackgroundMode backgroundMode;
@@ -122,6 +123,7 @@ public sealed class Mainmenu : UICanvas
         giftPage.Initialize(catalog, RefreshAfterChest);
         shopPage.Initialize(catalog, RefreshAfterPurchase);
         skinPage.Initialize(catalog);
+        chestNotice.Initialize(OnClickGift);
         playButton.onClick.AddListener(OnClickPlay);
     }
 
@@ -135,6 +137,7 @@ public sealed class Mainmenu : UICanvas
         shopPage.Refresh();
         skinPage.Refresh();
         newSkinBadge.Refresh();
+        chestNotice.Refresh();
     }
 
     private void RefreshHearts()
@@ -160,6 +163,7 @@ public sealed class Mainmenu : UICanvas
         shopPage.Refresh();
         skinPage.Refresh();
         newSkinBadge.Refresh();
+        chestNotice.Refresh();
     }
 
     private void RefreshAfterPurchase()

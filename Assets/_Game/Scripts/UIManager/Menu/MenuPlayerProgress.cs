@@ -115,6 +115,13 @@ public static class MenuPlayerProgress
         PlayerPrefs.Save();
     }
 
+    // Used by the editor cheat to test the gift page.
+    public static void SetChests(int count)
+    {
+        PlayerPrefs.SetInt(CHESTS_KEY, count);
+        PlayerPrefs.Save();
+    }
+
     // True when this level's fixed chest was newly granted.
     public static bool GrantChestForLevel(int levelNumber)
     {

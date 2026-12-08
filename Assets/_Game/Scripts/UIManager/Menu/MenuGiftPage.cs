@@ -1,20 +1,23 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 // The chest and how many there are always show; with none, a message says how to get more.
-// Opening a chest rolls what is inside and keeps it at once, then ChestOpenEffect shows it.
+// Opening one chest or up to five rolls what is inside and keeps it at once, then
+// ChestOpenEffect shows it.
 public sealed class MenuGiftPage : MonoBehaviour
 {
+    private const int BATCH_SIZE = 5;
     [SerializeField] private GameObject[] rewardStateElements;
     [SerializeField] private GameObject noRewardState;
     [SerializeField] private Button openButton;
     [SerializeField] private TMP_Text openButtonLabel;
     [SerializeField] private TMP_Text chestCountLabel;
     [SerializeField] private ChestOpenEffect openEffect;
+    [SerializeField] private Button openBatchButton;
+    [SerializeField] private TMP_Text openBatchLabel;
     private MenuCatalog catalog;
     private Action rewardsShown;
 
@@ -24,6 +27,7 @@ public sealed class MenuGiftPage : MonoBehaviour
         catalog = menuCatalog;
         rewardsShown = onRewardsShown;
         openButton.onClick.AddListener(OpenGift);
+        openBatchButton.onClick.AddListener(OpenBatch);
         Refresh();
     }
 
@@ -36,26 +40,37 @@ public sealed class MenuGiftPage : MonoBehaviour
             rewardStateElements[i].SetActive(available);
         noRewardState.SetActive(!available);
         openButton.interactable = available && catalog.GiftRewardsEnabled;
-        openButtonLabel.text = catalog.GiftRewardsEnabled ? "Open Chest" : "Unavailable";
+        openButtonLabel.text = catalog.GiftRewardsEnabled ? "Open x1" : "Unavailable";
+        openBatchButton.interactable = chests > 1 && catalog.GiftRewardsEnabled;
+        openBatchLabel.text = $"Open x{(chests > 1 ? Mathf.Min(chests, BATCH_SIZE) : BATCH_SIZE)}";
     }
 
     void OnDestroy()
     {
         openButton.onClick.RemoveListener(OpenGift);
+        openBatchButton.onClick.RemoveListener(OpenBatch);
     }
 
-    private void OpenGift()
+    private void OpenGift() => Open(1);
+
+    private void OpenBatch() => Open(Mathf.Min(MenuPlayerProgress.Chests, BATCH_SIZE));
+
+    private void Open(int count)
     {
-        List<ChestReward> rewards = catalog.ChestLoot.Roll(catalog);
-        MenuPlayerProgress.OpenChest(rewards);
-        StartCoroutine(PlayOpening(rewards));
+        ChestHaul haul = ChestHaul.Open(catalog, count);
+        LockButtons();
+        openEffect.Play(haul, catalog);
+        StartCoroutine(AfterOpening());
     }
 
-    private IEnumerator PlayOpening(List<ChestReward> rewards)
+    private void LockButtons()
     {
         openButton.interactable = false;
-        openButtonLabel.text = "Opening...";
-        openEffect.Play(rewards, catalog);
+        openBatchButton.interactable = false;
+    }
+
+    private IEnumerator AfterOpening()
+    {
         while (openEffect.IsPlaying) yield return null;
         Refresh();
         rewardsShown();
